@@ -1,0 +1,29 @@
+{
+  "name": "Portfolio",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "npm run validate:content && nuxt build",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "validate:content": "tsx scripts/validate-content.ts"
+  },
+  "dependencies": {
+    "gsap": "^3.15.0",
+    "marked": "^18.0.13",
+    "nuxt": "4.4.5",
+    "vue": "^3.5.42",
+    "vue-router": "^5.3.1",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@nuxt/test-utils": "^4.3.2",
+    "@vue/test-utils": "^2.5.1",
+    "happy-dom": "^20.14.5",
+    "tsx": "^4.23.13",
+    "vitest": "^4.1.11"
+  }
+}
