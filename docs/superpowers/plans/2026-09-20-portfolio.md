@@ -815,18 +815,23 @@ a { color: inherit; }
   border-radius: 4px;
 }
 
+/*
+ * The skip link moves with `transform`, not `top`. Animating `top` triggers
+ * layout on every frame and breaks the project-wide transform/opacity rule.
+ */
 .skip-link {
   position: absolute;
   left: var(--space-4);
-  top: -3rem;
+  top: var(--space-4);
   z-index: 100;
   padding: var(--space-2) var(--space-4);
   background: var(--accent);
   color: #fff;
   border-radius: var(--radius-sm);
-  transition: top 0.15s ease;
+  transform: translateY(calc(-100% - var(--space-8)));
+  transition: transform 0.15s ease;
 }
-.skip-link:focus { top: var(--space-4); }
+.skip-link:focus { transform: translateY(0); }
 
 .container { max-width: var(--maxw); margin: 0 auto; padding: 0 var(--space-6); }
 
