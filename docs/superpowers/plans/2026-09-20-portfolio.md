@@ -16,7 +16,8 @@
 
 Every task's requirements implicitly include this section.
 
-- **Node `^20.19.0 || >=22.12.0`** — Nuxt 4's actual engine range. This machine runs **v20.19.0** via nvm, which satisfies it. (A system Node v24.12.0 also sits on PATH behind the nvm shim; both versions are valid, so either resolution is safe.)
+- **Node v20.19.0** (set via nvm), with **`nuxt` pinned to exactly `4.4.5`**. These two go together and neither may be changed independently. Nuxt dropped Node 20 support at 4.4.6; current Nuxt (4.5.2) declares `^22.19.0 || ^24.11.0 || >=26.0.0`, and its `cssnano@8` dependency calls `Set.prototype.difference`, which does not exist on Node 20 — it throws as soon as Nuxt's Vite config resolves. 4.4.5 is the last release that runs on Node 20. The owner chose to stay on Node 20; if a future dependency raises its floor again, the fix is to move to Node 22+ and unpin, not to bump Nuxt alone.
+- **npm registry is public npm** (`https://registry.npmjs.org/`, set globally). The previously configured proxy returned HTTP 500 for every request.
 - **No Node built-ins anywhere under `server/`.** No `fs`, `path`, `crypto`, `buffer`, no SDKs that import them. Cloudflare Workers is not a Node runtime. Use `fetch` and Web APIs only.
 - **Zod 4 API** (`z.email()`, `z.url()`), not the Zod 3 `z.string().email()` style.
 - **Only `transform` and `opacity` are animated.** Never animate `filter`, `background`, `width`, `height`, or `top`/`left`.
@@ -74,6 +75,7 @@ Expected: `v20.19.0` (already set via `nvm use 20.19.0`), or any version satisfy
 
 ```bash
 npx nuxi@latest init . --force --package-manager npm --no-install --no-gitInit
+npm pkg set dependencies.nuxt="4.4.5"
 npm install
 npm install -D vitest @nuxt/test-utils @vue/test-utils happy-dom tsx
 npm install zod gsap marked
@@ -81,11 +83,13 @@ npm install zod gsap marked
 
 `--force` is required because `.gitignore` and `docs/` already exist. `--no-gitInit` protects the existing repo and its spec commit.
 
+**Back up `.gitignore` before running `nuxi init`** — `--force` overwrites it with Nuxt's template, and the repo's version carries entries Nuxt's does not (`.superpowers/`, `.wrangler/`, `.env.*`, `!.env.example`). Restore it verbatim afterward and confirm `docs/` is untouched.
+
+**The exact `4.4.5` pin is mandatory**, not a floor — see Global Constraints. `nuxi init` writes `^4.5.2`, which cannot run on Node 20.
+
 - [ ] **Step 3: Write `nuxt.config.ts`**
 
 ```ts
-import portfolio from './portfolio.json'
-
 export default defineNuxtConfig({
   compatibilityDate: '2026-09-20',
   devtools: { enabled: true },
@@ -108,13 +112,36 @@ export default defineNuxtConfig({
     preset: 'cloudflare_pages',
     prerender: {
       crawlLinks: true,
-      routes: ['/', ...portfolio.projects.map((p) => `/projects/${p.slug}`)],
+      routes: ['/', '/projects'],
+    },
+  },
+
+  hooks: {
+    /*
+     * portfolio.json is read HERE, not imported at the top of this file.
+     * @nuxt/test-utils' defineVitestConfig boots Nuxt to derive the Vite config,
+     * so a top-level import would make the entire test suite depend on the
+     * content file existing. This hook runs only during a real build.
+     *
+     * node:fs is allowed in this file: nuxt.config runs on the build machine,
+     * never in the Workers runtime. The no-Node-built-ins rule covers server/.
+     */
+    async 'prerender:routes'(ctx) {
+      const { readFile } = await import('node:fs/promises')
+      const { resolve } = await import('node:path')
+      try {
+        const raw = await readFile(resolve(process.cwd(), 'portfolio.json'), 'utf8')
+        const { projects } = JSON.parse(raw) as { projects: { slug: string }[] }
+        for (const project of projects) ctx.routes.add(`/projects/${project.slug}`)
+      } catch (error) {
+        console.warn('[prerender] could not read portfolio.json; falling back to crawlLinks:', error)
+      }
     },
   },
 })
 ```
 
-This file imports `portfolio.json`, which does not exist until Task 3. Until then the dev server will not boot — that is expected and is fixed in Task 3. The test suite does not depend on it.
+Nothing in this file requires `portfolio.json` to exist, so `npm test` works from this task onward. The hook adds a prerender route per project at build time; before Task 3 authors the content it warns and falls back to `crawlLinks`.
 
 - [ ] **Step 4: Write `vitest.config.ts`**
 
@@ -140,6 +167,7 @@ Component tests opt into the Nuxt environment per-file with a `// @vitest-enviro
     "dev": "nuxt dev",
     "build": "npm run validate:content && nuxt build",
     "preview": "nuxt preview",
+    "postinstall": "nuxt prepare",
     "test": "vitest run",
     "test:watch": "vitest",
     "validate:content": "tsx scripts/validate-content.ts"
@@ -580,7 +608,7 @@ Expected: prints `projects: project slugs must be unique`, `exit=1`. Then `git c
 - [ ] **Step 7: Confirm the dev server now boots**
 
 Run: `npm run dev`
-Expected: starts without the `portfolio.json` resolution error from Task 1. Stop it with Ctrl-C.
+Expected: starts cleanly. Stop it with Ctrl-C.
 
 - [ ] **Step 8: Commit**
 
