@@ -601,12 +601,16 @@ Expected: prints `portfolio.json is valid — N projects.`, exit code 0.
 Then temporarily break it and confirm it fails:
 
 ```bash
+cp portfolio.json portfolio.json.bak
 node -e "const f='portfolio.json';const j=JSON.parse(require('fs').readFileSync(f));j.projects[1].slug=j.projects[0].slug;require('fs').writeFileSync(f,JSON.stringify(j,null,2))"
 npm run validate:content; echo "exit=$?"
-git checkout portfolio.json
+mv portfolio.json.bak portfolio.json
+npm run validate:content
 ```
 
-Expected: prints `projects: project slugs must be unique`, `exit=1`. Then `git checkout` restores the good file.
+Expected: the first run prints `projects: project slugs must be unique` and `exit=1`; after the restore, the second run prints the valid message again.
+
+The backup is a file copy, **not** `git checkout` — at this point in the task `portfolio.json` has never been committed, so git has no version to restore and `git checkout portfolio.json` would fail with `pathspec did not match any file(s) known to git`. Verify the restore succeeded before moving on; a half-corrupted content file would poison every later task.
 
 - [ ] **Step 7: Confirm the dev server now boots**
 
