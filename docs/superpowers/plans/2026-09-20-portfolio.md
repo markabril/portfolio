@@ -1842,7 +1842,15 @@ git commit -m "feat: add hero section with line reveal"
   - `<MarkdownBody :source="markdownString" />`.
   - `<AboutBento :about="portfolio.about" />`.
 
-**Why raw HTML is dropped rather than sanitized:** every HTML sanitizer (`dompurify`, `isomorphic-dompurify`) depends on jsdom, a Node library that breaks the Cloudflare Workers build. The Markdown here is author-controlled content from the owner's own JSON, so the threat model does not require a full sanitizer — discarding raw HTML blocks entirely gives the same guarantee with zero dependencies.
+**Why raw HTML is dropped rather than sanitized:** every HTML sanitizer (`dompurify`, `isomorphic-dompurify`) depends on jsdom, a Node library that breaks the Cloudflare Workers build. The Markdown here is author-controlled content from the owner's own JSON, so the threat model does not require a full sanitizer.
+
+**What this mechanism actually guarantees — state it accurately, do not overclaim.** Dropping HTML tokens is *not* equivalent to a sanitizer. It removes raw tags, but a `javascript:` or `data:` URL written in ordinary Markdown link syntax (`[x](javascript:alert(1))`) is not raw HTML and passes straight through; `marked` removed its own URL-scheme sanitization in v5. So the renderer must **also** filter URL schemes on links and images:
+
+- Permit `http:`, `https:`, `mailto:`, fragment (`#…`), and relative paths (`/…`, `./…`, `../…`).
+- Reject everything else — render a rejected link's label as plain text and drop a rejected image entirely.
+- Normalise before testing: trim, and strip control characters, so `java\nscript:` cannot smuggle a scheme past the check.
+
+**The renderer API must be verified against the installed `marked` version before writing this.** Do not copy a renderer signature from this plan — an earlier version of this task specified a `tokenizer.inlineText` override that turned out to be dead code against `marked@18`. The behaviour and the tests below are the contract; the API shape is for the implementer to confirm.
 
 - [ ] **Step 1: Write the failing markdown tests**
 
@@ -1862,8 +1870,32 @@ describe('renderMarkdown', () => {
     expect(renderMarkdown('- one\n- two')).toContain('<li>one</li>')
   })
 
-  it('drops raw html blocks', () => {
-    expect(renderMarkdown('<script>alert(1)</script>')).not.toContain('<script>')
+  it('drops raw html blocks entirely rather than escaping them', () => {
+    const html = renderMarkdown('<script>alert(1)</script>')
+    expect(html).not.toContain('<script>')
+    // An escaping-only renderer would leave "&lt;script&gt;" behind, which is
+    // safe but not what this mechanism claims to do. Assert it is gone.
+    expect(html).not.toContain('script')
+  })
+
+  it('rejects javascript: urls in markdown link syntax', () => {
+    const html = renderMarkdown('[click me](javascript:alert(1))')
+    expect(html).not.toContain('javascript:')
+    expect(html).toContain('click me')
+  })
+
+  it('rejects javascript: urls in markdown image syntax', () => {
+    expect(renderMarkdown('![alt](javascript:alert(1))')).not.toContain('javascript:')
+  })
+
+  it('rejects data: urls', () => {
+    expect(renderMarkdown('[x](data:text/html,<script>alert(1)</script>)')).not.toContain('data:')
+  })
+
+  it('keeps ordinary links working', () => {
+    const html = renderMarkdown('[site](https://example.com) and [anchor](#work)')
+    expect(html).toContain('href="https://example.com"')
+    expect(html).toContain('href="#work"')
   })
 
   it('escapes inline html', () => {
@@ -1948,6 +1980,69 @@ const html = computed(() => renderMarkdown(props.source))
   padding: 0.1rem 0.35rem;
   border-radius: 4px;
 }
+
+/*
+ * GFM is enabled, so case-study prose can legitimately produce ordered lists,
+ * blockquotes, fenced code, tables, images and rules. Styling only the inline
+ * element set leaves fenced code inheriting the inline-code pill (broken for
+ * multi-line), tables overflowing the card, and images unconstrained.
+ */
+.prose :deep(ol) { padding-left: 1.2rem; margin: 0 0 var(--space-4); }
+
+.prose :deep(blockquote) {
+  margin: 0 0 var(--space-4);
+  padding-left: var(--space-4);
+  border-left: 2px solid var(--accent);
+  color: var(--text-muted);
+}
+
+.prose :deep(pre) {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+  overflow-x: auto;
+  margin: 0 0 var(--space-4);
+}
+/* Undo the inline pill for fenced blocks. */
+.prose :deep(pre code) {
+  background: none;
+  padding: 0;
+  border-radius: 0;
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.prose :deep(table) {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 var(--space-4);
+  font-size: 0.9rem;
+  display: block;
+  overflow-x: auto;
+}
+.prose :deep(th),
+.prose :deep(td) {
+  border: 1px solid var(--surface-border);
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+}
+.prose :deep(th) { color: var(--text); font-weight: 600; }
+
+.prose :deep(img) {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+  margin: 0 0 var(--space-4);
+}
+
+.prose :deep(hr) {
+  border: 0;
+  border-top: 1px solid var(--surface-border);
+  margin: var(--space-8) 0;
+}
+
+.prose :deep(strong) { color: var(--text); }
 </style>
 ```
 
