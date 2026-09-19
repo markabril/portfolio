@@ -4,6 +4,16 @@ export default defineNuxtConfig({
 
   css: ['~/assets/css/tokens.css', '~/assets/css/main.css'],
 
+  // Register components by their own filename only, with no directory-name
+  // prefix. Without this, a nested-folder component such as
+  // `components/ui/AvailabilityBadge.vue` auto-registers as
+  // `UiAvailabilityBadge`, but the plan (Tasks 10, 11, 12, 13, 16, 17, 18 —
+  // 42 references total) references these primitives by their bare name in
+  // templates (e.g. `<AvailabilityBadge>`, `<MarkdownBody>`,
+  // `<ProjectsGrid>`). Matching the framework to the plan here is simpler
+  // than renaming every call site to an awkward prefixed tag.
+  components: [{ path: '~/components', pathPrefix: false }],
+
   app: {
     head: {
       htmlAttrs: { lang: 'en' },

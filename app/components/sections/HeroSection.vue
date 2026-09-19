@@ -36,7 +36,7 @@ onUnmounted(() => ctx?.revert())
 <template>
   <section id="top" ref="root" class="hero">
     <div class="container">
-      <UiAvailabilityBadge data-hero-fade :availability="profile.availability" />
+      <AvailabilityBadge data-hero-fade :availability="profile.availability" />
 
       <h1 class="display">
         <span class="line"><span data-hero-line>{{ profile.role.split(' ')[0] }}</span></span>
