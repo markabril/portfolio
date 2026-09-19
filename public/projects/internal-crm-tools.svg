@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Internal CRM dashboard listing accounts">
+  <rect width="800" height="500" fill="#0f172a"/>
+  <rect x="40" y="40" width="720" height="50" rx="6" fill="#334155"/>
+  <rect x="40" y="110" width="720" height="40" rx="6" fill="#1e293b"/>
+  <rect x="40" y="160" width="720" height="40" rx="6" fill="#1e293b"/>
+  <rect x="40" y="210" width="720" height="40" rx="6" fill="#1e293b"/>
+  <rect x="40" y="260" width="720" height="40" rx="6" fill="#1e293b"/>
+  <text x="40" y="330" font-family="sans-serif" font-size="20" fill="#94a3b8">Internal CRM Tools</text>
+</svg>

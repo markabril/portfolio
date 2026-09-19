@@ -1,0 +1,161 @@
+{
+  "meta": {
+    "title": "Anthony Abril — Full-stack Developer",
+    "description": "Full-stack developer specializing in Vue and Nuxt, building fast, accessible, and thoughtfully designed web products.",
+    "url": "https://anthonyabril.dev",
+    "ogImage": "/og.svg",
+    "locale": "en"
+  },
+  "profile": {
+    "name": "Anthony Abril",
+    "initials": "AA",
+    "role": "Full-stack Developer",
+    "tagline": "I design and build web products end-to-end, from data model to pixel.",
+    "location": "Manila, Philippines",
+    "availability": { "status": "open", "label": "Available for new projects" },
+    "avatar": "/avatar.svg",
+    "resumeUrl": "/resume.pdf",
+    "socials": [
+      { "platform": "github", "label": "GitHub", "url": "https://github.com/anthonyabril" },
+      { "platform": "linkedin", "label": "LinkedIn", "url": "https://linkedin.com/in/anthonyabril" },
+      { "platform": "twitter", "label": "Twitter", "url": "https://twitter.com/anthonyabril" }
+    ]
+  },
+  "about": {
+    "heading": "About",
+    "body": "I'm a full-stack developer who enjoys taking a product from a rough idea to something people actually use. Most of my recent work has been in Vue and Nuxt on the front end, with Node and PostgreSQL underneath, but I care more about the outcome than the stack. I like small teams, fast feedback loops, and interfaces that get out of the user's way.",
+    "highlights": [
+      { "value": "6", "unit": "yrs", "label": "building for the web" },
+      { "value": "30", "unit": "+", "label": "projects shipped" },
+      { "value": "3", "label": "teams led" }
+    ]
+  },
+  "skills": {
+    "groups": [
+      {
+        "name": "Frontend",
+        "items": [
+          { "name": "Vue", "icon": "simple-icons:vuedotjs", "level": "core" },
+          { "name": "Nuxt", "icon": "simple-icons:nuxtdotjs", "level": "core" },
+          { "name": "TypeScript", "icon": "simple-icons:typescript", "level": "core" },
+          { "name": "Tailwind CSS", "icon": "simple-icons:tailwindcss", "level": "working" }
+        ]
+      },
+      {
+        "name": "Backend",
+        "items": [
+          { "name": "Node.js", "icon": "simple-icons:nodedotjs", "level": "core" },
+          { "name": "PostgreSQL", "icon": "simple-icons:postgresql", "level": "working" },
+          { "name": "Redis", "icon": "simple-icons:redis", "level": "familiar" }
+        ]
+      },
+      {
+        "name": "Platform & Tooling",
+        "items": [
+          { "name": "Docker", "icon": "simple-icons:docker", "level": "working" },
+          { "name": "Cloudflare", "icon": "simple-icons:cloudflare", "level": "working" },
+          { "name": "GitHub Actions", "icon": "simple-icons:githubactions", "level": "familiar" }
+        ]
+      }
+    ]
+  },
+  "projects": [
+    {
+      "slug": "ledger-api",
+      "title": "Ledger API",
+      "summary": "A double-entry ledger service for a small fintech, handling reconciliation across three payment providers.",
+      "year": 2026,
+      "role": "Lead developer",
+      "featured": true,
+      "size": "wide",
+      "tags": ["nuxt", "postgres", "fintech"],
+      "cover": { "src": "/projects/ledger-api.svg", "alt": "Ledger API dashboard showing account balances" },
+      "links": { "live": "https://example.com/ledger-api", "repo": "https://github.com/anthonyabril/ledger-api" },
+      "body": "## Problem\n\nThe finance team was reconciling three payment providers by hand in a spreadsheet, and it fell behind every month-end close.\n\n## Approach\n\nI built a double-entry ledger service that ingests provider webhooks, normalizes them into a single event stream, and posts balanced entries automatically. A small reconciliation UI flags anything that doesn't match.\n\n## Result\n\nMonth-end close time dropped from three days to under an hour, and the team caught two provider-side billing errors it would otherwise have missed."
+    },
+    {
+      "slug": "recipe-planner",
+      "title": "Recipe Planner",
+      "summary": "A weekly meal-planning app that turns a shopping list into grouped, store-aisle order automatically.",
+      "year": 2025,
+      "role": "Solo developer",
+      "featured": true,
+      "size": "standard",
+      "tags": ["vue", "pwa"],
+      "cover": { "src": "/projects/recipe-planner.svg", "alt": "Recipe Planner weekly calendar view" },
+      "links": { "live": "https://example.com/recipe-planner" },
+      "body": "## Problem\n\nPlanning meals for the week was fine, but the shopping list that came out of it was a jumbled mess with no sense of where anything was in the store.\n\n## Approach\n\nA Vue PWA that lets you drag recipes onto a weekly calendar, then merges every ingredient into a single list grouped by store aisle, with offline support so it's usable in a store with no signal.\n\n## Result\n\nWhat started as a personal tool picked up a few hundred users after a Show HN post, with no marketing beyond that."
+    },
+    {
+      "slug": "habit-tracker",
+      "title": "Habit Tracker",
+      "summary": "A minimal, streak-based habit tracker built to explore optimistic UI updates and local-first sync.",
+      "year": 2025,
+      "role": "Solo developer",
+      "featured": true,
+      "size": "standard",
+      "tags": ["vue", "indexeddb"],
+      "cover": { "src": "/projects/habit-tracker.svg", "alt": "Habit Tracker streak calendar" },
+      "links": { "repo": "https://github.com/anthonyabril/habit-tracker" },
+      "body": "## Problem\n\nI wanted a habit tracker with zero loading spinners — every tap should feel instant, even offline.\n\n## Approach\n\nAll writes land in IndexedDB first and render immediately; a background sync queue reconciles with the server when a connection is available, with last-write-wins conflict resolution since habit check-ins rarely collide.\n\n## Result\n\nThe app is unusably slow with a spinner-based approach removed entirely, and the sync layer became the basis for a small local-first pattern I reuse on other side projects."
+    },
+    {
+      "slug": "internal-crm-tools",
+      "title": "Internal CRM Tools",
+      "summary": "A set of internal dashboards and bulk-editing tools built on top of an existing CRM's API to close gaps the vendor UI didn't cover.",
+      "year": 2024,
+      "role": "Full-stack developer",
+      "featured": false,
+      "size": "standard",
+      "tags": ["node", "internal-tools"],
+      "cover": { "src": "/projects/internal-crm-tools.svg", "alt": "Internal CRM dashboard listing accounts" },
+      "links": {},
+      "body": "## Problem\n\nThe sales team's CRM covered the basics but had no way to bulk-edit records or build the pipeline views the managers actually wanted.\n\n## Approach\n\nA small internal app that talks to the CRM's REST API, adds bulk edit and CSV import, and layers custom pipeline dashboards on top without touching the vendor product.\n\n## Result\n\nSaved the sales ops team an estimated few hours a week in manual spreadsheet work, and became the template for two similar internal tools since."
+    }
+  ],
+  "experience": [
+    {
+      "company": "Northwind Digital",
+      "role": "Senior Full-stack Developer",
+      "start": "2022-01",
+      "end": null,
+      "location": "Remote",
+      "highlights": [
+        "Led the rebuild of the client-facing dashboard from a legacy jQuery app to Nuxt, cutting median load time by half.",
+        "Introduced a shared component library adopted across three product teams.",
+        "Mentored two junior developers through their first year."
+      ],
+      "tech": ["nuxt", "typescript", "postgres", "cloudflare"]
+    },
+    {
+      "company": "Brightline Software",
+      "role": "Full-stack Developer",
+      "start": "2019-06",
+      "end": "2021-12",
+      "location": "Manila, Philippines",
+      "highlights": [
+        "Built and maintained the billing service for a B2B SaaS product serving several hundred customers.",
+        "Migrated the primary API from a monolith to a set of small services with no customer-visible downtime."
+      ],
+      "tech": ["node", "express", "postgres", "docker"]
+    }
+  ],
+  "education": [
+    {
+      "school": "University of the Philippines",
+      "credential": "B.S. in Computer Science",
+      "start": "2015",
+      "end": "2019"
+    }
+  ],
+  "contact": {
+    "heading": "Let's work together",
+    "body": "I'm currently open to new roles and select freelance projects. If something on this site resonates, I'd like to hear from you.",
+    "email": "hello@anthonyabril.dev",
+    "successMessage": "Thanks for reaching out — I'll reply within a couple of business days."
+  },
+  "theme": {
+    "accent": "#7c3aed",
+    "accentAlt": "#06b6d4"
+  }
+}
