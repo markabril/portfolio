@@ -93,7 +93,10 @@ npm install zod gsap marked
 export default defineNuxtConfig({
   compatibilityDate: '2026-09-20',
   devtools: { enabled: true },
-  css: ['~/assets/css/tokens.css', '~/assets/css/main.css'],
+
+  // NOTE: no `css:` key here. Task 5 creates tokens.css/main.css and registers
+  // them then. Declaring stylesheets before they exist makes `nuxt dev` fail to
+  // resolve the import, which would break Task 3's dev-server check.
 
   app: {
     head: {
@@ -691,6 +694,7 @@ git commit -m "feat: add usePortfolio composable"
 **Files:**
 - Create: `app/assets/css/tokens.css`, `app/assets/css/main.css`
 - Create: `app/components/ui/GlassCard.vue`, `app/components/ui/BentoTile.vue`, `app/components/ui/TagChip.vue`, `app/components/ui/AvailabilityBadge.vue`
+- Modify: `nuxt.config.ts` (register the two stylesheets)
 - Test: `tests/components/ui.test.ts`
 
 **Interfaces:**
@@ -976,12 +980,30 @@ defineProps<{ availability: Profile['availability'] }>()
 </style>
 ```
 
-- [ ] **Step 9: Run the tests to verify they pass**
+- [ ] **Step 9: Register the stylesheets in `nuxt.config.ts`**
+
+Add this key to the config object, directly after `devtools` (replacing the
+placeholder comment Task 1 left there):
+
+```ts
+  css: ['~/assets/css/tokens.css', '~/assets/css/main.css'],
+```
+
+This is deliberately done here rather than in Task 1: Nuxt resolves these
+imports at dev/build time, so registering them before the files exist breaks
+`nuxt dev`.
+
+- [ ] **Step 10: Verify the dev server starts with the styles applied**
+
+Run: `npm run dev`
+Expected: starts with no unresolved-import error. Stop it with Ctrl-C.
+
+- [ ] **Step 11: Run the tests to verify they pass**
 
 Run: `npx vitest run tests/components/ui.test.ts`
 Expected: PASS, 4 tests.
 
-- [ ] **Step 10: Commit**
+- [ ] **Step 12: Commit**
 
 ```bash
 git add app tests
