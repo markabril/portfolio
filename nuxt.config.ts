@@ -1,7 +1,10 @@
 export default defineNuxtConfig({
   compatibilityDate: '2026-09-20',
   devtools: { enabled: true },
-  css: ['~/assets/css/tokens.css', '~/assets/css/main.css'],
+
+  // NOTE: no `css:` key here. Task 5 creates tokens.css/main.css and registers
+  // them then. Declaring stylesheets before they exist makes `nuxt dev` fail to
+  // resolve the import, which would break Task 3's dev-server check.
 
   app: {
     head: {
