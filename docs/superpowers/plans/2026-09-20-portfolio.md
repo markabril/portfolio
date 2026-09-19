@@ -16,7 +16,7 @@
 
 Every task's requirements implicitly include this section.
 
-- **Node `>=22.12.0`.** Nuxt 4 refuses to install on the machine's current 20.16.0. Upgrade first; nothing in this plan works otherwise.
+- **Node `^20.19.0 || >=22.12.0`** — Nuxt 4's actual engine range. This machine runs **v20.19.0** via nvm, which satisfies it. (A system Node v24.12.0 also sits on PATH behind the nvm shim; both versions are valid, so either resolution is safe.)
 - **No Node built-ins anywhere under `server/`.** No `fs`, `path`, `crypto`, `buffer`, no SDKs that import them. Cloudflare Workers is not a Node runtime. Use `fetch` and Web APIs only.
 - **Zod 4 API** (`z.email()`, `z.url()`), not the Zod 3 `z.string().email()` style.
 - **Only `transform` and `opacity` are animated.** Never animate `filter`, `background`, `width`, `height`, or `top`/`left`.
@@ -68,7 +68,7 @@ Every task's requirements implicitly include this section.
 - [ ] **Step 1: Verify the Node version before anything else**
 
 Run: `node -v`
-Expected: `v22.12.0` or higher. If it prints v20.x, stop and upgrade Node. Nuxt 4 will not install.
+Expected: `v20.19.0` (already set via `nvm use 20.19.0`), or any version satisfying `^20.19.0 || >=22.12.0`. If it prints v20.16.0 or lower, run `nvm use 20.19.0` before continuing — Nuxt 4 will not install otherwise.
 
 - [ ] **Step 2: Scaffold the Nuxt project into the existing directory**
 
