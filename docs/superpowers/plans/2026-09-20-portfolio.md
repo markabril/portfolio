@@ -20,7 +20,8 @@ Every task's requirements implicitly include this section.
 - **npm registry is public npm** (`https://registry.npmjs.org/`, set globally). The previously configured proxy returned HTTP 500 for every request.
 - **No Node built-ins anywhere under `server/`.** No `fs`, `path`, `crypto`, `buffer`, no SDKs that import them. Cloudflare Workers is not a Node runtime. Use `fetch` and Web APIs only.
 - **Zod 4 API** (`z.email()`, `z.url()`), not the Zod 3 `z.string().email()` style.
-- **Only `transform` and `opacity` are animated.** Never animate `filter`, `background`, `width`, `height`, or `top`/`left`.
+- **Continuous and scroll-linked animation uses only `transform` and `opacity`.** Never animate `filter`, `background`, `width`, `height`, or `top`/`left` — those force layout or re-rasterise every frame, which is what this rule exists to prevent.
+  **Discrete state-change transitions are exempt**: a paint-only property (`color`, `background-color`, `border-color`) transitioning on `:hover`, `:focus`, or a class toggle is permitted, because it runs once on interaction rather than per frame. The earlier blanket wording would have banned ordinary hover styling, which was never the intent.
 - **No element is hidden by CSS alone.** Every animation from-state rule is scoped under `html.motion-ready`, a class added by the GSAP plugin on client init only when motion is allowed.
 - **`prefers-reduced-motion: reduce` is a complete path**, not a degraded one. Elements render at their final state; nothing is invisible.
 - **Project `slug` values must be unique** — enforced in the schema.
