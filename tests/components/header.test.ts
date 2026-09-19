@@ -1,6 +1,7 @@
 // @vitest-environment nuxt
 // tests/components/header.test.ts
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { nextTick } from 'vue'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import TheHeader from '~/components/layout/TheHeader.vue'
 import { validPortfolio } from '../fixtures/portfolio.fixture'
@@ -31,5 +32,32 @@ describe('TheHeader', () => {
       props: { profile: validPortfolio.profile, sections },
     })
     expect(c.find('.skip-link').attributes('href')).toBe('#main')
+  })
+
+  it('moves aria-current to the section that comes into view', async () => {
+    let capturedCallback: ((entries: unknown[]) => void) | undefined
+    class FakeObserver {
+      constructor(cb: (entries: unknown[]) => void) {
+        capturedCallback = cb
+      }
+      observe() {}
+      disconnect() {}
+    }
+    vi.stubGlobal('IntersectionObserver', FakeObserver)
+
+    const c = await mountSuspended(TheHeader, {
+      props: { profile: validPortfolio.profile, sections },
+    })
+
+    capturedCallback!([{ isIntersecting: true, target: { id: 'contact' } }])
+    await nextTick()
+
+    const contactLink = c.findAll('nav a').find((a) => a.attributes('href') === '#contact')
+    expect(contactLink!.attributes('aria-current')).toBe('true')
+
+    const workLink = c.findAll('nav a').find((a) => a.attributes('href') === '#work')
+    expect(workLink!.attributes('aria-current')).toBeUndefined()
+
+    vi.unstubAllGlobals()
   })
 })
