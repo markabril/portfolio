@@ -1673,6 +1673,21 @@ describe('HeroSection', () => {
     const c = await mountSuspended(HeroSection, { props: { profile: validPortfolio.profile } })
     expect(c.findAll('.socials a')).toHaveLength(1)
   })
+
+  /*
+   * This is the project's only regression guard on cross-directory component
+   * auto-import. A Vue component that fails to resolve renders NOTHING rather
+   * than throwing, so without this assertion a regression to nuxt.config's
+   * `components: [{ pathPrefix: false }]` would silently drop the badge while
+   * every other test stayed green — and that config backs 42 bare-name
+   * references across seven tasks. Asserting on markup owned by
+   * AvailabilityBadge (not by the hero) is what makes it a resolution check.
+   */
+  it('renders the availability badge from the ui directory', async () => {
+    const c = await mountSuspended(HeroSection, { props: { profile: validPortfolio.profile } })
+    expect(c.find('[data-status="open"]').exists()).toBe(true)
+    expect(c.text()).toContain('Available for work')
+  })
 })
 ```
 
