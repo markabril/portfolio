@@ -1347,13 +1347,14 @@ onMounted(() => {
   el.style.setProperty('--accent', props.theme.accent)
   el.style.setProperty('--accent-alt', props.theme.accentAlt)
 
-  const { $gsap, $reducedMotion } = useNuxtApp() as unknown as {
-    $gsap: typeof import('gsap').gsap
-    $reducedMotion: boolean
-  }
-  // `!$gsap` matters: the .client plugin does not run in the test environment,
-  // so without it this throws on mount. It also fails safe in production.
-  if (!$gsap || $reducedMotion || !root.value) return
+  const { $gsap } = useNuxtApp() as unknown as { $gsap: typeof import('gsap').gsap }
+  // Two different guards, two different jobs:
+  // - `!$gsap`: the .client plugin does not run in the test environment, so
+  //   without this the call throws on mount. It also fails safe in production.
+  // - `useReducedMotion()`: the single seam for reading the motion preference
+  //   (Task 6). Read it through the composable, never off `$reducedMotion`
+  //   directly — one readable path, and it is the only one tests can mock.
+  if (!$gsap || useReducedMotion() || !root.value) return
 
   ctx = $gsap.context(() => {
     // Transform-only. Animating `filter` here would destroy frame rate.
@@ -1688,13 +1689,14 @@ let ctx: { revert: () => void } | undefined
 useMagnetic(root)
 
 onMounted(() => {
-  const { $gsap, $reducedMotion } = useNuxtApp() as unknown as {
-    $gsap: typeof import('gsap').gsap
-    $reducedMotion: boolean
-  }
-  // `!$gsap` matters: the .client plugin does not run in the test environment,
-  // so without it this throws on mount. It also fails safe in production.
-  if (!$gsap || $reducedMotion || !root.value) return
+  const { $gsap } = useNuxtApp() as unknown as { $gsap: typeof import('gsap').gsap }
+  // Two different guards, two different jobs:
+  // - `!$gsap`: the .client plugin does not run in the test environment, so
+  //   without this the call throws on mount. It also fails safe in production.
+  // - `useReducedMotion()`: the single seam for reading the motion preference
+  //   (Task 6). Read it through the composable, never off `$reducedMotion`
+  //   directly — one readable path, and it is the only one tests can mock.
+  if (!$gsap || useReducedMotion() || !root.value) return
 
   ctx = $gsap.context(() => {
     $gsap.from('[data-hero-line]', {
@@ -2447,13 +2449,14 @@ useReveal(root)
 let ctx: { revert: () => void } | undefined
 
 onMounted(() => {
-  const { $gsap, $reducedMotion } = useNuxtApp() as unknown as {
-    $gsap: typeof import('gsap').gsap
-    $reducedMotion: boolean
-  }
-  // `!$gsap` matters: the .client plugin does not run in the test environment,
-  // so without it this throws on mount. It also fails safe in production.
-  if (!$gsap || $reducedMotion || !root.value) return
+  const { $gsap } = useNuxtApp() as unknown as { $gsap: typeof import('gsap').gsap }
+  // Two different guards, two different jobs:
+  // - `!$gsap`: the .client plugin does not run in the test environment, so
+  //   without this the call throws on mount. It also fails safe in production.
+  // - `useReducedMotion()`: the single seam for reading the motion preference
+  //   (Task 6). Read it through the composable, never off `$reducedMotion`
+  //   directly — one readable path, and it is the only one tests can mock.
+  if (!$gsap || useReducedMotion() || !root.value) return
 
   ctx = $gsap.context(() => {
     // scaleY is a transform, so the line draw stays on the compositor.
