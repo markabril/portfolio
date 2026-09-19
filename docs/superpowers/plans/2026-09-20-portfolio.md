@@ -75,7 +75,7 @@ Expected: `v20.19.0` (already set via `nvm use 20.19.0`), or any version satisfy
 ```bash
 npx nuxi@latest init . --force --package-manager npm --no-install --no-gitInit
 npm install
-npm install -D vitest @nuxt/test-utils @vue/test-utils happy-dom
+npm install -D vitest @nuxt/test-utils @vue/test-utils happy-dom tsx
 npm install zod gsap marked
 ```
 
@@ -142,10 +142,14 @@ Component tests opt into the Nuxt environment per-file with a `// @vitest-enviro
     "preview": "nuxt preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "validate:content": "node scripts/validate-content.mjs"
+    "validate:content": "tsx scripts/validate-content.ts"
   }
 }
 ```
+
+The validator runs through `tsx`, not bare `node`: it imports the Zod schema
+from `schema/portfolio.ts` directly, and Node 20 cannot load TypeScript. Using
+`tsx` keeps one schema definition rather than a JavaScript copy that could drift.
 
 - [ ] **Step 6: Write the smoke test**
 
@@ -482,7 +486,7 @@ git commit -m "feat: add zod content schema with unique slug enforcement"
 ### Task 3: Seed content and the build-time validation gate
 
 **Files:**
-- Create: `portfolio.json`, `scripts/validate-content.mjs`
+- Create: `portfolio.json`, `scripts/validate-content.ts`
 - Test: `tests/schema/real-content.test.ts`
 
 **Interfaces:**
@@ -527,18 +531,18 @@ Expected: PASS, 2 tests.
 
 - [ ] **Step 5: Write the validation script**
 
-```js
-// scripts/validate-content.mjs
+```ts
+// scripts/validate-content.ts — run with tsx, never bare node
 import { readFile } from 'node:fs/promises'
-import { portfolioSchema } from '../schema/portfolio.ts'
+import { portfolioSchema } from '../schema/portfolio'
 
 const raw = await readFile(new URL('../portfolio.json', import.meta.url), 'utf8')
 
-let parsed
+let parsed: unknown
 try {
   parsed = JSON.parse(raw)
 } catch (error) {
-  console.error('portfolio.json is not valid JSON:', error.message)
+  console.error('portfolio.json is not valid JSON:', (error as Error).message)
   process.exit(1)
 }
 
@@ -1288,7 +1292,9 @@ onMounted(() => {
     $gsap: typeof import('gsap').gsap
     $reducedMotion: boolean
   }
-  if ($reducedMotion || !root.value) return
+  // `!$gsap` matters: the .client plugin does not run in the test environment,
+  // so without it this throws on mount. It also fails safe in production.
+  if (!$gsap || $reducedMotion || !root.value) return
 
   ctx = $gsap.context(() => {
     // Transform-only. Animating `filter` here would destroy frame rate.
@@ -1627,7 +1633,9 @@ onMounted(() => {
     $gsap: typeof import('gsap').gsap
     $reducedMotion: boolean
   }
-  if ($reducedMotion || !root.value) return
+  // `!$gsap` matters: the .client plugin does not run in the test environment,
+  // so without it this throws on mount. It also fails safe in production.
+  if (!$gsap || $reducedMotion || !root.value) return
 
   ctx = $gsap.context(() => {
     $gsap.from('[data-hero-line]', {
@@ -2384,7 +2392,9 @@ onMounted(() => {
     $gsap: typeof import('gsap').gsap
     $reducedMotion: boolean
   }
-  if ($reducedMotion || !root.value) return
+  // `!$gsap` matters: the .client plugin does not run in the test environment,
+  // so without it this throws on mount. It also fails safe in production.
+  if (!$gsap || $reducedMotion || !root.value) return
 
   ctx = $gsap.context(() => {
     // scaleY is a transform, so the line draw stays on the compositor.
