@@ -26,4 +26,67 @@ const html = computed(() => renderMarkdown(props.source))
   padding: 0.1rem 0.35rem;
   border-radius: 4px;
 }
+
+/*
+ * GFM is enabled, so case-study prose can legitimately produce ordered lists,
+ * blockquotes, fenced code, tables, images and rules. Styling only the inline
+ * element set leaves fenced code inheriting the inline-code pill (broken for
+ * multi-line), tables overflowing the card, and images unconstrained.
+ */
+.prose :deep(ol) { padding-left: 1.2rem; margin: 0 0 var(--space-4); }
+
+.prose :deep(blockquote) {
+  margin: 0 0 var(--space-4);
+  padding-left: var(--space-4);
+  border-left: 2px solid var(--accent);
+  color: var(--text-muted);
+}
+
+.prose :deep(pre) {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+  overflow-x: auto;
+  margin: 0 0 var(--space-4);
+}
+/* Undo the inline pill for fenced blocks. */
+.prose :deep(pre code) {
+  background: none;
+  padding: 0;
+  border-radius: 0;
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.prose :deep(table) {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 var(--space-4);
+  font-size: 0.9rem;
+  display: block;
+  overflow-x: auto;
+}
+.prose :deep(th),
+.prose :deep(td) {
+  border: 1px solid var(--surface-border);
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+}
+.prose :deep(th) { color: var(--text); font-weight: 600; }
+
+.prose :deep(img) {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+  margin: 0 0 var(--space-4);
+}
+
+.prose :deep(hr) {
+  border: 0;
+  border-top: 1px solid var(--surface-border);
+  margin: var(--space-8) 0;
+}
+
+.prose :deep(strong) { color: var(--text); }
 </style>
