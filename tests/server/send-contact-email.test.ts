@@ -36,13 +36,21 @@ describe('sendContactEmail', () => {
   })
 
   it('never leaks the api key in the thrown error', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(new Response('nope', { status: 422 }))
+    // The mocked body itself contains the key, so an implementation that
+    // interpolates response.text() into the thrown error would leak it here.
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(`rejected: ${config.apiKey}`, { status: 422 }),
+    )
+
+    let thrown: Error | undefined
     try {
       await sendContactEmail(payload, config, fetchMock as unknown as typeof fetch)
-      throw new Error('should have thrown')
     } catch (error) {
-      const serialized = `${(error as Error).message}${(error as Error).stack ?? ''}`
-      expect(serialized).not.toContain('re_secret_key_value')
+      thrown = error as Error
     }
+
+    expect(thrown).toBeInstanceOf(Error)
+    const serialized = `${thrown?.message}${thrown?.stack ?? ''}`
+    expect(serialized).not.toContain(config.apiKey)
   })
 })

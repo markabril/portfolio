@@ -25,9 +25,18 @@ describe('contactSchema', () => {
     expect(contactSchema.safeParse({ ...valid, message: 'x'.repeat(2001) }).success).toBe(false)
   })
 
+  it('rejects a name that is too short', () => {
+    expect(contactSchema.safeParse({ ...valid, name: 'A' }).success).toBe(false)
+  })
+
+  it('rejects a name that is too long', () => {
+    expect(contactSchema.safeParse({ ...valid, name: 'A'.repeat(81) }).success).toBe(false)
+  })
+
   it('rejects a filled honeypot', () => {
     const result = contactSchema.safeParse({ ...valid, company: 'Bot Corp' })
     expect(result.success).toBe(false)
+    expect(result.error?.issues.some((issue) => issue.path.includes('company'))).toBe(true)
   })
 
   it('accepts an absent honeypot', () => {
