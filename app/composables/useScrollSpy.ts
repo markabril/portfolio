@@ -1,7 +1,7 @@
 import { onMounted, onUnmounted, ref } from 'vue'
 
 export function useScrollSpy(ids: string[]) {
-  const active = ref(ids[0] ?? '')
+  const active = ref('')
   let observer: IntersectionObserver | undefined
 
   onMounted(() => {

@@ -40,7 +40,7 @@ describe('renderMarkdown', () => {
     expect(html).toContain('href="#work"')
   })
 
-  it('escapes inline html', () => {
+  it('drops inline html tags', () => {
     expect(renderMarkdown('text <img src=x onerror=alert(1)>')).not.toContain('onerror=')
   })
 

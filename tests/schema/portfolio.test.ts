@@ -36,6 +36,14 @@ describe('portfolioSchema', () => {
     expect(portfolioSchema.safeParse(ongoing).success).toBe(true)
   })
 
+  it('rejects a malformed end date', () => {
+    const bad = structuredClone(validPortfolio)
+    bad.experience[0]!.end = 'June 2024'
+    const result = portfolioSchema.safeParse(bad)
+    expect(result.success).toBe(false)
+    expect(JSON.stringify(result.error?.issues)).toContain('YYYY')
+  })
+
   it('rejects an unknown project size', () => {
     const bad = structuredClone(validPortfolio)
     ;(bad.projects[0] as Record<string, unknown>).size = 'enormous'

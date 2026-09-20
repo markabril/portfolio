@@ -52,7 +52,7 @@ onUnmounted(() => ctx?.revert())
 <style scoped>
 .aurora {
   position: fixed;
-  inset: -10% -10% -10% -10%;
+  inset: -10%;
   z-index: -1;
   pointer-events: none;
   overflow: hidden;
@@ -85,6 +85,8 @@ onUnmounted(() => ctx?.revert())
 
 @media (max-width: 720px) {
   /* Large blurred surfaces are the most expensive thing on this page. */
-  .blob { filter: blur(60px); opacity: 0.35; }
+  .blob { filter: blur(60px); }
+  .blob--one { opacity: 0.38; }
+  .blob--two { opacity: 0.28; }
 }
 </style>

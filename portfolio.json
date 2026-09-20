@@ -97,7 +97,7 @@
       "tags": ["vue", "indexeddb"],
       "cover": { "src": "/projects/habit-tracker.svg", "alt": "Habit Tracker streak calendar" },
       "links": { "repo": "https://github.com/anthonyabril/habit-tracker" },
-      "body": "## Problem\n\nI wanted a habit tracker with zero loading spinners — every tap should feel instant, even offline.\n\n## Approach\n\nAll writes land in IndexedDB first and render immediately; a background sync queue reconciles with the server when a connection is available, with last-write-wins conflict resolution since habit check-ins rarely collide.\n\n## Result\n\nThe app is unusably slow with a spinner-based approach removed entirely, and the sync layer became the basis for a small local-first pattern I reuse on other side projects."
+      "body": "## Problem\n\nI wanted a habit tracker with zero loading spinners — every tap should feel instant, even offline.\n\n## Approach\n\nAll writes land in IndexedDB first and render immediately; a background sync queue reconciles with the server when a connection is available, with last-write-wins conflict resolution since habit check-ins rarely collide.\n\n## Result\n\nThe spinner-based approach is gone entirely, the app feels instant, and the sync layer became the basis for a small local-first pattern I reuse on other side projects."
     },
     {
       "slug": "internal-crm-tools",

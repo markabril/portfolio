@@ -86,15 +86,21 @@ onUnmounted(() => ctx?.revert())
   letter-spacing: -0.045em;
   line-height: 0.95;
   margin: var(--space-4) 0 var(--space-6);
-  background: linear-gradient(100deg, #fff 10%, var(--accent) 55%, var(--accent-alt));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--text);
+}
+
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  .display {
+    background: linear-gradient(100deg, #fff 10%, var(--accent) 55%, var(--accent-alt));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
 }
 
 /* Clips the line as it rises, so the reveal reads as a wipe. */
 .line { display: block; overflow: hidden; }
-.line > span { display: block; }
+.line > span { display: block; overflow-wrap: break-word; }
 
 /* Injects a real space between the two `.line` words for accessible/DOM
    text without affecting the visual two-line layout (see comment in template). */

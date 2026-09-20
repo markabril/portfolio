@@ -21,7 +21,7 @@ const initials = computed(() => props.profile.initials)
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="header" :class="{ 'header--solid': scrolled }">
     <div class="bar">
-      <a href="#top" class="mark">{{ initials }}</a>
+      <a href="#top" class="mark" :aria-label="`${profile.name} — back to top`">{{ initials }}</a>
       <nav aria-label="Sections">
         <a
           v-for="section in sections"

@@ -16,4 +16,11 @@ describe('AuroraBackdrop', () => {
     const c = await mountSuspended(AuroraBackdrop, { props: { theme } })
     expect(c.findAll('.blob')).toHaveLength(2)
   })
+
+  it('writes the theme colours onto the document root', async () => {
+    await mountSuspended(AuroraBackdrop, { props: { theme } })
+    const root = document.documentElement
+    expect(root.style.getPropertyValue('--accent')).toBe('#7c3aed')
+    expect(root.style.getPropertyValue('--accent-alt')).toBe('#06b6d4')
+  })
 })

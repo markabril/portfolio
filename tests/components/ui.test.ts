@@ -5,6 +5,7 @@ import { mountSuspended } from '@nuxt/test-utils/runtime'
 import BentoTile from '~/components/ui/BentoTile.vue'
 import TagChip from '~/components/ui/TagChip.vue'
 import AvailabilityBadge from '~/components/ui/AvailabilityBadge.vue'
+import GlassCard from '~/components/ui/GlassCard.vue'
 
 describe('BentoTile', () => {
   it('applies the wide span class', async () => {
@@ -32,5 +33,17 @@ describe('AvailabilityBadge', () => {
     })
     expect(c.text()).toContain('Available for work')
     expect(c.find('[data-status="open"]').exists()).toBe(true)
+  })
+})
+
+describe('GlassCard', () => {
+  it('renders its slot content', async () => {
+    const c = await mountSuspended(GlassCard, { slots: { default: 'inside' } })
+    expect(c.text()).toContain('inside')
+  })
+
+  it('renders as the element given by the as prop', async () => {
+    const c = await mountSuspended(GlassCard, { props: { as: 'section' } })
+    expect(c.find('section.glass').exists()).toBe(true)
   })
 })

@@ -11,11 +11,9 @@ export default defineNuxtPlugin(() => {
   if (!reducedMotion) document.documentElement.classList.add('motion-ready')
 
   // Trigger positions computed before fonts and images settle are wrong.
-  if (import.meta.client) {
-    window.addEventListener('load', () => ScrollTrigger.refresh())
-    if ('fonts' in document) {
-      document.fonts.ready.then(() => ScrollTrigger.refresh())
-    }
+  window.addEventListener('load', () => ScrollTrigger.refresh())
+  if ('fonts' in document) {
+    document.fonts.ready.then(() => ScrollTrigger.refresh())
   }
 
   return { provide: { gsap, reducedMotion } }

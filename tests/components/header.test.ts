@@ -34,6 +34,14 @@ describe('TheHeader', () => {
     expect(c.find('.skip-link').attributes('href')).toBe('#main')
   })
 
+  it('renders the skip link before any other focusable element', async () => {
+    const c = await mountSuspended(TheHeader, {
+      props: { profile: validPortfolio.profile, sections },
+    })
+    const focusable = c.findAll('a, button, input, select, textarea, [tabindex]')
+    expect(focusable[0]!.classes()).toContain('skip-link')
+  })
+
   it('moves aria-current to the section that comes into view', async () => {
     let capturedCallback: ((entries: unknown[]) => void) | undefined
     class FakeObserver {
