@@ -97,12 +97,14 @@ describe('POST /api/contact', () => {
 
   it('never puts the api key in the error response', async () => {
     sendContactEmail.mockRejectedValue(new Error('boom re_test'))
+    let thrown: unknown
     try {
       await handler(eventWith(valid))
-      throw new Error('should have thrown')
     } catch (error) {
-      expect(JSON.stringify(error)).not.toContain('re_test')
+      thrown = error
     }
+    expect(thrown).toBeDefined()
+    expect(JSON.stringify(thrown)).not.toContain('re_test')
   })
 
   it('returns 503 and does not call the sender when mail is unconfigured', async () => {
