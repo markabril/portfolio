@@ -2749,9 +2749,21 @@ describe('contactSchema', () => {
     expect(contactSchema.safeParse({ ...valid, message: 'x'.repeat(2001) }).success).toBe(false)
   })
 
-  it('rejects a filled honeypot', () => {
+  it('rejects a filled honeypot, attributed to that field', () => {
     const result = contactSchema.safeParse({ ...valid, company: 'Bot Corp' })
     expect(result.success).toBe(false)
+    // Without the path assertion this passes when the submission is rejected
+    // for an unrelated reason — a changed `message` bound, say — and the
+    // honeypot could silently stop working.
+    expect(JSON.stringify(result.error?.issues)).toContain('company')
+  })
+
+  it('rejects a name that is too short', () => {
+    expect(contactSchema.safeParse({ ...valid, name: 'J' }).success).toBe(false)
+  })
+
+  it('rejects a name that is too long', () => {
+    expect(contactSchema.safeParse({ ...valid, name: 'x'.repeat(81) }).success).toBe(false)
   })
 
   it('accepts an absent honeypot', () => {
@@ -2844,14 +2856,32 @@ describe('sendContactEmail', () => {
   })
 
   it('never leaks the api key in the thrown error', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(new Response('nope', { status: 422 }))
+    /*
+     * The mocked body deliberately CONTAINS the key. Providers really do echo
+     * request headers back in error payloads, and the regression this guards is
+     * an implementation that interpolates `await response.text()` into the
+     * error message. A body that does not contain the key cannot catch that —
+     * such a test passes while proving only that the key is not hardcoded.
+     */
+    const body = JSON.stringify({
+      error: 'invalid',
+      seen: { Authorization: `Bearer ${config.apiKey}` },
+    })
+    const fetchMock = vi.fn().mockResolvedValue(new Response(body, { status: 422 }))
+
+    // Capture rather than assert inside catch: a `throw` in the try block would
+    // be caught by the same catch, and its message would pass the assertion.
+    let caught: Error | undefined
     try {
       await sendContactEmail(payload, config, fetchMock as unknown as typeof fetch)
-      throw new Error('should have thrown')
     } catch (error) {
-      const serialized = `${(error as Error).message}${(error as Error).stack ?? ''}`
-      expect(serialized).not.toContain('re_secret_key_value')
+      caught = error as Error
     }
+
+    expect(caught, 'expected sendContactEmail to throw on a non-2xx').toBeDefined()
+    const serialized = `${caught!.message}${caught!.stack ?? ''}`
+    expect(serialized).not.toContain(config.apiKey)
+    expect(serialized).not.toContain('Authorization')
   })
 })
 ```
