@@ -1,6 +1,8 @@
 <script setup lang="ts">
 const portfolio = usePortfolio()
 
+useHead({ htmlAttrs: { lang: portfolio.meta.locale } })
+
 useSeoMeta({
   title: `All work — ${portfolio.profile.name}`,
   description: `Every project by ${portfolio.profile.name}.`,

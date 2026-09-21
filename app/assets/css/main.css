@@ -38,6 +38,13 @@ a { color: inherit; }
 }
 .skip-link:focus { transform: translateY(0); }
 
+/*
+ * The skip-link target is focused programmatically so keyboard users land in
+ * the content. The skip link already gave them a visible focus affordance;
+ * outlining the entire <main> landmark would draw a page-sized rectangle.
+ */
+#main:focus { outline: none; }
+
 .container { max-width: var(--maxw); margin: 0 auto; padding: 0 var(--space-6); }
 
 .section { padding: var(--space-20) 0; }

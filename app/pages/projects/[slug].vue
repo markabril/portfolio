@@ -8,6 +8,8 @@ if (!project) {
   throw createError({ statusCode: 404, statusMessage: 'Project not found', fatal: true })
 }
 
+useHead({ htmlAttrs: { lang: portfolio.meta.locale } })
+
 useSeoMeta({
   title: `${project.title} — ${portfolio.profile.name}`,
   description: project.summary,
