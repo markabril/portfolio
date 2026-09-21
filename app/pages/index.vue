@@ -12,7 +12,8 @@ useSeoMeta({
   description: portfolio.meta.description,
   ogTitle: portfolio.meta.title,
   ogDescription: portfolio.meta.description,
-  ogImage: portfolio.meta.ogImage,
+  // Social crawlers ignore relative og:image paths.
+  ogImage: new URL(portfolio.meta.ogImage, portfolio.meta.url).href,
   ogUrl: portfolio.meta.url,
   ogType: 'website',
   twitterCard: 'summary_large_image',

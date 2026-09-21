@@ -15,7 +15,9 @@ useSeoMeta({
   description: project.summary,
   ogTitle: project.title,
   ogDescription: project.summary,
-  ogImage: project.cover.src,
+  // Social crawlers ignore relative og:image paths.
+  ogImage: new URL(project.cover.src, portfolio.meta.url).href,
+  ogUrl: new URL(route.path, portfolio.meta.url).href,
   ogType: 'article',
   twitterCard: 'summary_large_image',
 })
@@ -23,6 +25,7 @@ useSeoMeta({
 
 <template>
   <div v-if="project">
+    <a href="#main" class="skip-link">Skip to content</a>
     <AuroraBackdrop :theme="portfolio.theme" />
 
     <header class="topbar">
@@ -42,14 +45,22 @@ useSeoMeta({
 
       <div class="links">
         <a v-if="project.links.live" :href="project.links.live" target="_blank" rel="noopener noreferrer">
-          Live site ↗
+          Live site ↗<span class="visually-hidden"> (opens in a new tab)</span>
         </a>
         <a v-if="project.links.repo" :href="project.links.repo" target="_blank" rel="noopener noreferrer">
-          Repository ↗
+          Repository ↗<span class="visually-hidden"> (opens in a new tab)</span>
         </a>
       </div>
 
-      <img class="cover" :src="project.cover.src" :alt="project.cover.alt" />
+      <!-- Intrinsic size reserves the box before the image loads (no layout shift). -->
+      <img
+        class="cover"
+        :src="project.cover.src"
+        :alt="project.cover.alt"
+        width="1600"
+        height="900"
+        decoding="async"
+      />
 
       <article class="body">
         <MarkdownBody :source="project.body" />
@@ -75,6 +86,9 @@ useSeoMeta({
 
 .cover {
   width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
   border-radius: var(--radius-lg);
   border: 1px solid var(--surface-border);
   margin-bottom: var(--space-8);

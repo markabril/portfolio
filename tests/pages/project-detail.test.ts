@@ -61,6 +61,20 @@ describe('project detail page', () => {
     expect(c.text()).toContain('Problem')
   })
 
+  it('offers a skip link to the main content first', async () => {
+    const c = await mountSuspended(ProjectPage, { route: '/projects/ledger-api' })
+    const focusable = c.findAll('a, button, input, select, textarea, [tabindex]:not([tabindex="-1"])')
+    expect(focusable[0]!.classes()).toContain('skip-link')
+    expect(focusable[0]!.attributes('href')).toBe('#main')
+  })
+
+  it('tells screen readers that external links open a new tab', async () => {
+    const c = await mountSuspended(ProjectPage, { route: '/projects/ledger-api' })
+    const external = c.findAll('a[target="_blank"]')
+    expect(external.length).toBeGreaterThan(0)
+    for (const link of external) expect(link.text()).toContain('opens in a new tab')
+  })
+
   it('throws a 404 for an unknown slug', async () => {
     const nuxtApp = useNuxtApp()
     const originalErrorHandler = nuxtApp.vueApp.config.errorHandler

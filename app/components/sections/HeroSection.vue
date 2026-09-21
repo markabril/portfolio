@@ -71,7 +71,7 @@ onUnmounted(() => ctx?.revert())
           :href="social.url"
           target="_blank"
           rel="noopener noreferrer"
-        >{{ social.label }}</a>
+        >{{ social.label }}<span class="visually-hidden"> (opens in a new tab)</span></a>
       </div>
     </div>
   </section>

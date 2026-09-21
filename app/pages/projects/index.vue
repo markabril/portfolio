@@ -6,11 +6,13 @@ useHead({ htmlAttrs: { lang: portfolio.meta.locale } })
 useSeoMeta({
   title: `All work — ${portfolio.profile.name}`,
   description: `Every project by ${portfolio.profile.name}.`,
+  ogUrl: new URL('/projects', portfolio.meta.url).href,
 })
 </script>
 
 <template>
   <div>
+    <a href="#main" class="skip-link">Skip to content</a>
     <AuroraBackdrop :theme="portfolio.theme" />
 
     <header class="topbar">

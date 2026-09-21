@@ -17,7 +17,7 @@ const year = new Date().getFullYear()
           :href="social.url"
           target="_blank"
           rel="noopener noreferrer"
-        >{{ social.label }}</a>
+        >{{ social.label }}<span class="visually-hidden"> (opens in a new tab)</span></a>
       </div>
     </div>
   </footer>
