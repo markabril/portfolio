@@ -1,0 +1,82 @@
+<script setup lang="ts">
+const route = useRoute()
+const portfolio = usePortfolio()
+
+const project = portfolio.projects.find((p) => p.slug === route.params.slug)
+
+if (!project) {
+  throw createError({ statusCode: 404, statusMessage: 'Project not found', fatal: true })
+}
+
+useSeoMeta({
+  title: `${project.title} — ${portfolio.profile.name}`,
+  description: project.summary,
+  ogTitle: project.title,
+  ogDescription: project.summary,
+  ogImage: project.cover.src,
+  ogType: 'article',
+  twitterCard: 'summary_large_image',
+})
+</script>
+
+<template>
+  <div v-if="project">
+    <AuroraBackdrop :theme="portfolio.theme" />
+
+    <header class="topbar">
+      <div class="container">
+        <NuxtLink to="/#work" class="back">← Back to work</NuxtLink>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1" class="container">
+      <p class="meta">{{ project.year }} · {{ project.role }}</p>
+      <h1 class="title">{{ project.title }}</h1>
+      <p class="summary">{{ project.summary }}</p>
+
+      <div class="tags">
+        <TagChip v-for="tag in project.tags" :key="tag" :label="tag" />
+      </div>
+
+      <div class="links">
+        <a v-if="project.links.live" :href="project.links.live" target="_blank" rel="noopener noreferrer">
+          Live site ↗
+        </a>
+        <a v-if="project.links.repo" :href="project.links.repo" target="_blank" rel="noopener noreferrer">
+          Repository ↗
+        </a>
+      </div>
+
+      <img class="cover" :src="project.cover.src" :alt="project.cover.alt" />
+
+      <article class="body">
+        <MarkdownBody :source="project.body" />
+      </article>
+    </main>
+
+    <TheFooter :profile="portfolio.profile" />
+  </div>
+</template>
+
+<style scoped>
+.topbar { padding: var(--space-6) 0; }
+.back { font-size: 0.85rem; color: var(--text-muted); text-decoration: none; }
+.back:hover { color: var(--text); }
+
+.meta { font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-faint); margin: 0; }
+.title { font-size: clamp(2rem, 6vw, 3.5rem); font-weight: 800; margin: var(--space-3) 0; }
+.summary { font-size: 1.1rem; color: var(--text-muted); max-width: 55ch; }
+
+.tags { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-6) 0; }
+.links { display: flex; gap: var(--space-4); margin-bottom: var(--space-8); }
+.links a { font-size: 0.9rem; color: var(--accent-alt); }
+
+.cover {
+  width: 100%;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--surface-border);
+  margin-bottom: var(--space-8);
+}
+
+.body { max-width: 68ch; padding-bottom: var(--space-12); }
+</style>
