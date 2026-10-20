@@ -20,12 +20,16 @@ onMounted(() => {
   //   directly — one readable path, and it is the only one tests can mock.
   if (!$gsap || useReducedMotion() || !root.value) return
 
+  // main.css owns the from-state for [data-hero-line]/[data-hero-fade]
+  // under html.motion-ready (I2 fix), the same pattern as useReveal (C1):
+  // `.to()` animates up to the visible end state; `.from()` would tween
+  // from the already-applied CSS from-state back to itself (0 -> 0).
   ctx = $gsap.context(() => {
-    $gsap.from('[data-hero-line]', {
-      opacity: 0, yPercent: 110, duration: 0.9, ease: 'power4.out', stagger: 0.09,
+    $gsap.to('[data-hero-line]', {
+      opacity: 1, yPercent: 0, duration: 0.9, ease: 'power4.out', stagger: 0.09,
     })
-    $gsap.from('[data-hero-fade]', {
-      opacity: 0, y: 18, duration: 0.7, ease: 'power3.out', stagger: 0.08, delay: 0.35,
+    $gsap.to('[data-hero-fade]', {
+      opacity: 1, y: 0, duration: 0.7, ease: 'power3.out', stagger: 0.08, delay: 0.35,
     })
   }, root.value)
 })
@@ -35,7 +39,8 @@ onUnmounted(() => ctx?.revert())
 
 <template>
   <section id="top" ref="root" class="hero">
-    <div class="container">
+    <div class="container layout">
+      <div class="intro">
       <AvailabilityBadge data-hero-fade :availability="profile.availability" />
 
       <h1 class="display">
@@ -73,12 +78,82 @@ onUnmounted(() => ctx?.revert())
           rel="noopener noreferrer"
         >{{ social.label }}<span class="visually-hidden"> (opens in a new tab)</span></a>
       </div>
+      </div>
+
+      <!--
+        Intrinsic size reserves the box before the portrait loads; the CSS
+        aspect-ratio governs the rendered shape. Swap public/avatar.svg for a
+        real photo (or point profile.avatar at one) — nothing here is hardcoded.
+      -->
+      <div data-hero-fade class="portrait-frame">
+        <img
+          class="portrait"
+          :src="profile.avatar"
+          :alt="`${profile.name}, ${profile.role}`"
+          width="640"
+          height="800"
+          decoding="async"
+        />
+      </div>
     </div>
   </section>
 </template>
 
 <style scoped>
 .hero { padding: var(--space-20) 0 var(--space-12); }
+
+/*
+ * Single column on phones (portrait first would push the headline below the
+ * fold, so it stays after the intro in DOM order and simply stacks).
+ */
+.layout { display: grid; gap: var(--space-8); align-items: center; }
+
+@media (min-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: var(--space-12); }
+}
+
+.portrait-frame {
+  position: relative;
+  justify-self: start;
+  width: min(320px, 78%);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--surface-border);
+  background: var(--surface);
+  padding: var(--space-2);
+  backdrop-filter: blur(12px);
+}
+
+@media (min-width: 900px) {
+  .portrait-frame { justify-self: center; width: min(360px, 100%); }
+}
+
+/*
+ * The glow is a static blurred layer behind the frame — it is never animated,
+ * so it costs nothing per frame (see the transform/opacity rule).
+ */
+.portrait-frame::before {
+  content: '';
+  position: absolute;
+  inset: -18%;
+  z-index: -1;
+  background: radial-gradient(circle at 30% 25%, var(--accent), transparent 62%),
+              radial-gradient(circle at 75% 80%, var(--accent-alt), transparent 60%);
+  filter: blur(46px);
+  opacity: 0.55;
+}
+
+.portrait {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: calc(var(--radius-lg) - 4px);
+}
+
+@media (max-width: 720px) {
+  .portrait-frame::before { filter: blur(32px); opacity: 0.4; }
+}
 
 .display {
   font-size: clamp(2.75rem, 11vw, 6.5rem);
@@ -91,7 +166,7 @@ onUnmounted(() => ctx?.revert())
 
 @supports ((background-clip: text) or (-webkit-background-clip: text)) {
   .display {
-    background: linear-gradient(100deg, #fff 10%, var(--accent) 55%, var(--accent-alt));
+    background: linear-gradient(100deg, var(--text) 10%, var(--accent) 55%, var(--accent-alt));
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -135,8 +210,8 @@ onUnmounted(() => ctx?.revert())
  * No hover `transform` here: useMagnetic writes an inline transform on these
  * elements, and a CSS rule fighting it produces visible jitter.
  */
-.btn:hover { background: var(--surface); }
-.btn--primary { background: var(--accent); border-color: transparent; color: #fff; }
+.btn:hover { background: var(--surface-hover); }
+.btn--primary { background: var(--accent); border-color: transparent; color: var(--text-on-accent); }
 .btn--primary:hover { background: var(--accent); }
 
 .socials { display: flex; gap: var(--space-4); margin-top: var(--space-8); }

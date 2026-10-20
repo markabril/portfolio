@@ -3,11 +3,13 @@ node_modules/
 .output/
 dist/
 .data/
+data/
 .env
 .env.*
 !.env.example
-.wrangler/
 .superpowers/
 .DS_Store
 *.log
 .nuxtrc
+.claude
+docs/

@@ -30,11 +30,17 @@ export function useMagnetic(scope: Ref<HTMLElement | null>, selector = '[data-ma
           y: gsap.utils.clamp(-MAX_OFFSET, MAX_OFFSET, dy * STRENGTH),
           duration: 0.4,
           ease: 'power3.out',
+          // A fast pointer generates onMove calls faster than 0.4s tweens
+          // finish; without this each new tween competes with the previous
+          // one instead of smoothly redirecting it, producing jitter.
+          overwrite: 'auto',
         })
       }
 
       const onLeave = () => {
-        gsap.to(el, { x: 0, y: 0, duration: 0.5, ease: 'elastic.out(1, 0.4)' })
+        gsap.to(el, {
+          x: 0, y: 0, duration: 0.5, ease: 'elastic.out(1, 0.4)', overwrite: 'auto',
+        })
       }
 
       el.addEventListener('pointermove', onMove)
@@ -42,6 +48,10 @@ export function useMagnetic(scope: Ref<HTMLElement | null>, selector = '[data-ma
       cleanups.push(() => {
         el.removeEventListener('pointermove', onMove)
         el.removeEventListener('pointerleave', onLeave)
+        // Stops any in-flight tween on this element before resetting it —
+        // otherwise a tween still running past unmount can keep writing to
+        // an element Vue may since have recycled or removed.
+        gsap.killTweensOf(el)
         gsap.set(el, { x: 0, y: 0 })
       })
     }

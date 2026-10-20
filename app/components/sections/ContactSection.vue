@@ -4,8 +4,12 @@ import { onMounted, ref } from 'vue'
 
 const props = defineProps<{ contact: ContactConfig; socials: Social[] }>()
 
+// 'invalid' (400 — the visitor's own input the server-side schema
+// rejected, actionable by them) is kept distinct from 'error' (5xx — an
+// outage on our end, not something re-checking the fields will fix). See
+// Task 19 audit, addendum item 5.
 const form = ref({ name: '', email: '', message: '', company: '' })
-const status = ref<'idle' | 'sending' | 'sent' | 'error'>('idle')
+const status = ref<'idle' | 'sending' | 'sent' | 'invalid' | 'error'>('idle')
 const startedAt = ref(0)
 
 const root = ref<HTMLElement | null>(null)
@@ -23,9 +27,12 @@ async function submit() {
     })
     status.value = 'sent'
     form.value = { name: '', email: '', message: '', company: '' }
-  } catch {
-    // The draft is deliberately preserved so nothing typed is lost.
-    status.value = 'error'
+  } catch (error) {
+    // The draft is deliberately preserved either way so nothing typed is
+    // lost. `$fetch` (ofetch) surfaces the response status as
+    // `.statusCode` on the thrown error.
+    const statusCode = (error as { statusCode?: number } | null)?.statusCode
+    status.value = statusCode === 400 ? 'invalid' : 'error'
   }
 }
 </script>
@@ -51,20 +58,45 @@ async function submit() {
         </div>
 
         <GlassCard data-reveal>
-          <form novalidate @submit.prevent="submit">
+          <form @submit.prevent="submit">
             <div class="field">
               <label for="contact-name">Name</label>
-              <input id="contact-name" v-model="form.name" name="name" type="text" required />
+              <input
+                id="contact-name"
+                v-model="form.name"
+                name="name"
+                type="text"
+                minlength="2"
+                maxlength="80"
+                required
+              />
             </div>
 
             <div class="field">
               <label for="contact-email">Email</label>
-              <input id="contact-email" v-model="form.email" name="email" type="email" required />
+              <input
+                id="contact-email"
+                v-model="form.email"
+                name="email"
+                type="email"
+                maxlength="254"
+                required
+              />
             </div>
 
             <div class="field">
               <label for="contact-message">Message</label>
-              <textarea id="contact-message" v-model="form.message" name="message" rows="5" required />
+              <textarea
+                id="contact-message"
+                v-model="form.message"
+                name="message"
+                rows="5"
+                minlength="20"
+                maxlength="2000"
+                aria-describedby="contact-message-hint"
+                required
+              />
+              <p id="contact-message-hint" class="hint">At least 20 characters</p>
             </div>
 
             <!-- Honeypot: offscreen, unfocusable, invisible to screen readers. -->
@@ -87,6 +119,9 @@ async function submit() {
 
             <p class="status" aria-live="polite">
               <span v-if="status === 'sent'" class="ok">{{ contact.successMessage }}</span>
+              <span v-else-if="status === 'invalid'" class="bad">
+                Please check the fields above and try again.
+              </span>
               <span v-else-if="status === 'error'" class="bad">
                 Your message could not be sent. Email me directly at
                 <a :href="`mailto:${contact.email}`">{{ contact.email }}</a>.
@@ -109,6 +144,7 @@ async function submit() {
 
 .field { display: grid; gap: var(--space-2); margin-bottom: var(--space-4); }
 label { font-size: 0.8rem; color: var(--text-muted); }
+.hint { font-size: 0.75rem; color: var(--text-faint); margin: 0; }
 
 input, textarea {
   font: inherit;
@@ -126,7 +162,7 @@ button {
   font: inherit;
   font-size: 0.9rem;
   background: var(--accent);
-  color: #fff;
+  color: var(--text-on-accent);
   border: none;
   border-radius: 999px;
   padding: 0.7rem 1.5rem;

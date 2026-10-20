@@ -18,6 +18,18 @@ describe('HeroSection', () => {
     expect(c.text()).toContain('Anthony Abril')
   })
 
+  it('renders the profile portrait from the config, with a real alt text', async () => {
+    const c = await mountSuspended(HeroSection, { props: { profile: validPortfolio.profile } })
+    const portrait = c.find('img.portrait')
+    expect(portrait.exists()).toBe(true)
+    expect(portrait.attributes('src')).toBe(validPortfolio.profile.avatar)
+    // Decorative alt would make the one photo on the page invisible to AT.
+    expect(portrait.attributes('alt')).toContain(validPortfolio.profile.name)
+    // Intrinsic size reserves the box so the hero does not shift while it loads.
+    expect(portrait.attributes('width')).toBeTruthy()
+    expect(portrait.attributes('height')).toBeTruthy()
+  })
+
   it('links to the resume', async () => {
     const c = await mountSuspended(HeroSection, { props: { profile: validPortfolio.profile } })
     const resume = c.findAll('a').find((a) => a.attributes('href') === '/resume.pdf')

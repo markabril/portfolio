@@ -19,7 +19,10 @@ export function navSections(portfolio: Portfolio): NavSection[] {
     {
       id: 'experience',
       label: 'Experience',
-      show: portfolio.experience.length > 0 || portfolio.education.length > 0,
+      show:
+        portfolio.experience.length > 0 ||
+        portfolio.education.length > 0 ||
+        portfolio.certifications.length > 0,
     },
     { id: 'contact', label: 'Contact', show: true },
   ]

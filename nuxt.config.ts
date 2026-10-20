@@ -2,6 +2,14 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-09-20',
   devtools: { enabled: true },
 
+  // Dev server port lives here so it is versioned with the project rather than
+  // in a local editor config. Override per machine with PORT in .env (or
+  // `npm run dev -- --port 4000`) without editing this file.
+  devServer: {
+    port: Number(process.env.PORT) || 3000,
+    host: process.env.HOST || 'localhost',
+  },
+
   css: ['~/assets/css/tokens.css', '~/assets/css/main.css'],
 
   // Register components by their own filename only, with no directory-name
@@ -18,6 +26,24 @@ export default defineNuxtConfig({
     head: {
       htmlAttrs: { lang: 'en' },
       link: [{ rel: 'icon', href: '/favicon.ico' }],
+      // Sets `motion-ready` BEFORE first paint (I2 fix). Without this, the
+      // class only lands once app/plugins/gsap.client.ts runs after
+      // hydration, so any hero element with a CSS from-state under
+      // `html.motion-ready` renders visible on the SSR paint, then snaps to
+      // its from-state a beat later, then animates back in — a visible
+      // flash. Reading `matchMedia` here (not waiting on the plugin) keeps
+      // reduced-motion visitors exactly the same: the class, and therefore
+      // every from-state rule gated on it, is simply never added for them.
+      // The 3s fail-safe removes the class again if the gsap plugin never
+      // finishes initialising (chunk failed to load, JS error, etc.) so
+      // content isn't left permanently hidden by a from-state with no
+      // animation left to run.
+      script: [
+        {
+          innerHTML: `(function(){try{if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('motion-ready')}}catch(e){}}());setTimeout(function(){if(!document.documentElement.dataset.motion){document.documentElement.classList.remove('motion-ready')}},3000);`,
+          tagPosition: 'head',
+        },
+      ],
     },
   },
 
@@ -28,33 +54,10 @@ export default defineNuxtConfig({
   },
 
   nitro: {
-    preset: 'cloudflare_pages',
-    prerender: {
-      crawlLinks: true,
-      routes: ['/', '/projects'],
-    },
-  },
-
-  hooks: {
-    /*
-     * portfolio.json is read HERE, not imported at the top of this file.
-     * @nuxt/test-utils' defineVitestConfig boots Nuxt to derive the Vite config,
-     * so a top-level import would make the entire test suite depend on the
-     * content file existing. This hook runs only during a real build.
-     *
-     * node:fs is allowed in this file: nuxt.config runs on the build machine,
-     * never in the Workers runtime. The no-Node-built-ins rule covers server/.
-     */
-    async 'prerender:routes'(ctx) {
-      const { readFile } = await import('node:fs/promises')
-      const { resolve } = await import('node:path')
-      try {
-        const raw = await readFile(resolve(process.cwd(), 'portfolio.json'), 'utf8')
-        const { projects } = JSON.parse(raw) as { projects: { slug: string }[] }
-        for (const project of projects) ctx.routes.add(`/projects/${project.slug}`)
-      } catch (error) {
-        console.warn('[prerender] could not read portfolio.json; falling back to crawlLinks:', error)
-      }
-    },
+    // Node server, not Cloudflare: the admin needs a writable filesystem for
+    // the NeDB data file, which Workers cannot provide. Prerendering is gone
+    // with it — content now comes from the datastore at request time, so
+    // freezing pages at build time would defeat the point of the admin.
+    preset: 'node-server',
   },
 })

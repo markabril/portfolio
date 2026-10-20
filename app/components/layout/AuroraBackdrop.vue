@@ -31,7 +31,12 @@ onMounted(() => {
       xPercent: -14, yPercent: -10, duration: 22,
       repeat: -1, yoyo: true, ease: 'sine.inOut',
     })
-    $gsap.to('.aurora', {
+    // `gsap.context(fn, root.value)` scopes selector text ('.aurora') to
+    // descendants of root — but root.value IS the .aurora element, not an
+    // ancestor of it, so a scoped '.aurora' selector never matches anything
+    // and this tween silently never ran (I1 fix). Target the root element
+    // directly instead of re-selecting it by class.
+    $gsap.to(root.value, {
       yPercent: -18,
       ease: 'none',
       scrollTrigger: { trigger: document.body, start: 'top top', end: 'bottom bottom', scrub: 0.6 },

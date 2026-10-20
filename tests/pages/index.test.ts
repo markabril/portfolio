@@ -3,6 +3,10 @@
 import { describe, expect, it } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import IndexPage from '~/pages/index.vue'
+import { registerEndpoint } from '@nuxt/test-utils/runtime'
+import { validPortfolio } from '../fixtures/portfolio.fixture'
+
+registerEndpoint('/api/content', () => validPortfolio)
 
 describe('index page', () => {
   it('renders every section landmark', async () => {

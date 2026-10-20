@@ -6,7 +6,17 @@ defineProps<{ project: Project }>()
 
 <template>
   <NuxtLink class="project" :href="`/projects/${project.slug}`">
-    <img class="cover" :src="project.cover.src" :alt="project.cover.alt" loading="lazy" />
+    <!-- Intrinsic size reserves the box before the image loads (no layout shift);
+         CSS `aspect-ratio: 16 / 9` + `width: 100%` still governs the rendered size. -->
+    <img
+      class="cover"
+      :src="project.cover.src"
+      :alt="project.cover.alt"
+      width="800"
+      height="450"
+      loading="lazy"
+      decoding="async"
+    />
     <div class="meta">
       <h3 class="title">{{ project.title }}</h3>
       <p class="summary">{{ project.summary }}</p>

@@ -1,23 +1,28 @@
 <script setup lang="ts">
 const route = useRoute()
-const portfolio = usePortfolio()
+const portfolio = await usePortfolio()
 
-const project = portfolio.projects.find((p) => p.slug === route.params.slug)
+const project = computed(() =>
+  portfolio.value.projects.find((p) => p.slug === route.params.slug),
+)
 
-if (!project) {
+if (!project.value) {
   throw createError({ statusCode: 404, statusMessage: 'Project not found', fatal: true })
 }
 
-useHead({ htmlAttrs: { lang: portfolio.meta.locale } })
+useHead({ htmlAttrs: { lang: () => portfolio.value.meta.locale } })
 
+// The 404 guard above runs once; if an admin edit later removes this project the
+// getters below must not throw, hence the optional chaining.
 useSeoMeta({
-  title: `${project.title} — ${portfolio.profile.name}`,
-  description: project.summary,
-  ogTitle: project.title,
-  ogDescription: project.summary,
+  title: () => `${project.value?.title ?? 'Project'} — ${portfolio.value.profile.name}`,
+  description: () => project.value?.summary,
+  ogTitle: () => project.value?.title,
+  ogDescription: () => project.value?.summary,
   // Social crawlers ignore relative og:image paths.
-  ogImage: new URL(project.cover.src, portfolio.meta.url).href,
-  ogUrl: new URL(route.path, portfolio.meta.url).href,
+  ogImage: () =>
+    project.value ? new URL(project.value.cover.src, portfolio.value.meta.url).href : undefined,
+  ogUrl: () => new URL(route.path, portfolio.value.meta.url).href,
   ogType: 'article',
   twitterCard: 'summary_large_image',
 })

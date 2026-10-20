@@ -1,12 +1,16 @@
 <script setup lang="ts">
-const portfolio = usePortfolio()
+const portfolio = await usePortfolio()
 
-useHead({ htmlAttrs: { lang: portfolio.meta.locale } })
+useHead({ htmlAttrs: { lang: () => portfolio.value.meta.locale } })
 
 useSeoMeta({
-  title: `All work — ${portfolio.profile.name}`,
-  description: `Every project by ${portfolio.profile.name}.`,
-  ogUrl: new URL('/projects', portfolio.meta.url).href,
+  title: () => `All work — ${portfolio.value.profile.name}`,
+  description: () => `Every project by ${portfolio.value.profile.name}.`,
+  ogTitle: () => `All work — ${portfolio.value.profile.name}`,
+  ogType: 'website',
+  // Social crawlers ignore relative og:image paths.
+  ogImage: () => new URL(portfolio.value.meta.ogImage, portfolio.value.meta.url).href,
+  ogUrl: () => new URL('/projects', portfolio.value.meta.url).href,
 })
 </script>
 

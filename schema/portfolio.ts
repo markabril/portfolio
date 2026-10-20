@@ -82,6 +82,17 @@ const educationSchema = z.object({
   end: z.string().min(1),
 })
 
+const certificationSchema = z.object({
+  name: z.string().min(1),
+  issuer: z.string().min(1),
+  // Four digits: the timeline prints the year as-is, so a free-form string
+  // here would render "last year" straight onto the page.
+  year: z.string().regex(/^\d{4}$/, 'year must be YYYY'),
+  // Optional: not every credential has a public verification page.
+  credentialUrl: z.url().optional(),
+  credentialId: z.string().min(1).optional(),
+})
+
 // Named `contactConfigSchema`, not `contactSchema` — the form submission schema
 // in server/utils/contact-schema.ts (Task 14) owns that name.
 const contactConfigSchema = z.object({
@@ -106,6 +117,7 @@ export const portfolioSchema = z
     projects: z.array(projectSchema),
     experience: z.array(experienceSchema),
     education: z.array(educationSchema),
+    certifications: z.array(certificationSchema).default([]),
     contact: contactConfigSchema,
     theme: z.object({
       accent: z.string().regex(/^#[0-9a-fA-F]{6}$/),
@@ -118,6 +130,7 @@ export const portfolioSchema = z
   )
 
 export type Portfolio = z.infer<typeof portfolioSchema>
+export type Certification = Portfolio['certifications'][number]
 export type Profile = Portfolio['profile']
 export type AboutConfig = Portfolio['about']
 export type SkillGroup = Portfolio['skills']['groups'][number]

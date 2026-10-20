@@ -1,10 +1,42 @@
 :root {
   --bg: #07070f;
-  --surface: rgba(255, 255, 255, 0.06);
+  /*
+   * Task 19 audit fix: this was rgba(255, 255, 255, 0.06) — a light "white
+   * glass" tint. Composited over the brightest plausible backdrop (the
+   * aurora's cyan blob, --accent-alt at its .blob--two opacity of 0.40, over
+   * --bg) that tint pushed --text-muted's contrast on `.tile`/`.glass`
+   * surfaces down to 3.11:1, below the WCAG AA 4.5:1 floor for body text.
+   * A white fill only ever brightens a backdrop that is already lighter
+   * than it is dark, which is the wrong direction here. Re-tinting the
+   * glass dark (toward --bg) instead of light darkens the worst-case
+   * backdrop and restores contrast — measured at 6.85:1 for the (also
+   * lightened) --text-muted below.
+   */
+  --surface: rgba(7, 7, 15, 0.45);
   --surface-border: rgba(255, 255, 255, 0.12);
+  /* I3 fix: --surface is dark glass, so using it again for a *hover* state
+     (e.g. HeroSection .btn:hover, MarkdownBody's :deep(code) background)
+     produces a hover that is barely distinguishable from the resting
+     state on an already-dark backdrop. A translucent white lightens
+     whatever is under it either way, so this works regardless of whether
+     the glass ends up dark or light. */
+  --surface-hover: rgba(255, 255, 255, 0.08);
   --text: #f1f5f9;
-  --text-muted: #94a3b8;
-  --text-faint: #64748b;
+  /* Lightened from #94a3b8 as part of the same Task 19 contrast fix — see
+     --surface above. */
+  --text-muted: #a8b4c6;
+  /* Lightened from #64748b: the original value measured 4.22:1 against --bg
+     alone (.section-label/.period use this token directly on the page
+     background, no glass involved), already short of the 4.5:1 AA floor
+     for body-sized text. */
+  --text-faint: #7c8aa0;
+  /* Foreground color for text/icons on a solid --accent fill (skip link,
+     primary button). Replaces the hardcoded `#fff` that was scattered
+     across four files (Task 19 audit, addendum item 6). Not used for the
+     hero gradient headline's start stop — that uses --text instead, since
+     it sits on the page background, not a solid --accent fill (I3-adjacent
+     minor fix). */
+  --text-on-accent: #fff;
 
   /* Overwritten at runtime from portfolio.json theme values. */
   --accent: #7c3aed;

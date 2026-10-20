@@ -53,23 +53,33 @@ import { describe, expect, it, vi } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { useNuxtApp } from '#imports'
 import ProjectPage from '~/pages/projects/[slug].vue'
+// The page fetches /api/content, which is stubbed with the fixture below, so the
+// route under test is derived from that same fixture and the two always agree.
+import { registerEndpoint } from '@nuxt/test-utils/runtime'
+import { validPortfolio } from '../fixtures/portfolio.fixture'
+
+registerEndpoint('/api/content', () => validPortfolio)
+
+const first = validPortfolio.projects[0]!
+const route = `/projects/${first.slug}`
 
 describe('project detail page', () => {
   it('renders the matching project', async () => {
-    const c = await mountSuspended(ProjectPage, { route: '/projects/ledger-api' })
-    expect(c.find('h1').text()).toContain('Ledger API')
-    expect(c.text()).toContain('Problem')
+    const c = await mountSuspended(ProjectPage, { route })
+    expect(c.find('h1').text()).toContain(first.title)
+    // Every case-study body is Markdown with headings; the page must render it.
+    expect(c.find('.body h2').exists()).toBe(true)
   })
 
   it('offers a skip link to the main content first', async () => {
-    const c = await mountSuspended(ProjectPage, { route: '/projects/ledger-api' })
+    const c = await mountSuspended(ProjectPage, { route })
     const focusable = c.findAll('a, button, input, select, textarea, [tabindex]:not([tabindex="-1"])')
     expect(focusable[0]!.classes()).toContain('skip-link')
     expect(focusable[0]!.attributes('href')).toBe('#main')
   })
 
   it('tells screen readers that external links open a new tab', async () => {
-    const c = await mountSuspended(ProjectPage, { route: '/projects/ledger-api' })
+    const c = await mountSuspended(ProjectPage, { route })
     const external = c.findAll('a[target="_blank"]')
     expect(external.length).toBeGreaterThan(0)
     for (const link of external) expect(link.text()).toContain('opens in a new tab')

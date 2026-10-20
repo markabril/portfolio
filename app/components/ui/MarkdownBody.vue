@@ -22,7 +22,7 @@ const html = computed(() => renderMarkdown(props.source))
 .prose :deep(code) {
   font-family: var(--font-mono);
   font-size: 0.85em;
-  background: var(--surface);
+  background: var(--surface-hover);
   padding: 0.1rem 0.35rem;
   border-radius: 4px;
 }

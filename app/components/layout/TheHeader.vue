@@ -64,12 +64,33 @@ const initials = computed(() => props.profile.initials)
 
 .mark { font-weight: 700; text-decoration: none; letter-spacing: -0.02em; }
 
-nav { display: flex; gap: var(--space-4); }
+/*
+ * I7 safety net: `min-width: 0` overrides the flex default of
+ * `min-width: auto` (== content size), which otherwise stops this item
+ * from shrinking below its five links' full intrinsic width and pushes
+ * `.bar` wider than the viewport. With it, `nav` can actually shrink to
+ * fit, and `overflow-x: auto` turns any remaining overflow (all five
+ * items still not fitting even at the tightened `400px` sizing below)
+ * into a horizontal scroll *within* nav, instead of content being clipped
+ * by `body { overflow-x: hidden }` (main.css) — which is what silently
+ * drops "Contact" off the edge of the screen.
+ */
+nav {
+  display: flex;
+  gap: var(--space-4);
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+nav::-webkit-scrollbar { display: none; }
 
 nav a {
+  flex: none;
   font-size: 0.85rem;
   color: var(--text-muted);
   text-decoration: none;
+  white-space: nowrap;
   transition: color 0.2s ease;
 }
 nav a:hover, nav a.is-active { color: var(--text); }
@@ -77,5 +98,14 @@ nav a:hover, nav a.is-active { color: var(--text); }
 @media (max-width: 560px) {
   nav { gap: var(--space-3); }
   nav a { font-size: 0.75rem; }
+}
+
+/* Fits all five nav items ("About", "Work", "Stack", "Experience",
+   "Contact") without relying on the overflow-x scroll fallback above. */
+@media (max-width: 400px) {
+  .header { padding: var(--space-3) var(--space-3); }
+  .bar { padding: var(--space-2) var(--space-3); gap: var(--space-2); }
+  nav { gap: var(--space-2); }
+  nav a { font-size: 0.7rem; }
 }
 </style>

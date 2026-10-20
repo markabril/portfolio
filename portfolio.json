@@ -1,22 +1,22 @@
 {
   "meta": {
-    "title": "Anthony Abril — Full-stack Developer",
+    "title": "Mark Anthony Abril — Full-stack Developer",
     "description": "Full-stack developer specializing in Vue and Nuxt, building fast, accessible, and thoughtfully designed web products.",
-    "url": "https://anthonyabril.dev",
+    "url": "https://portfolio.mark-dev.net",
     "ogImage": "/og.svg",
     "locale": "en"
   },
   "profile": {
-    "name": "Anthony Abril",
-    "initials": "AA",
+    "name": "Mark Anthony Abril",
+    "initials": "MA",
     "role": "Full-stack Developer",
     "tagline": "I design and build web products end-to-end, from data model to pixel.",
-    "location": "Manila, Philippines",
+    "location": "Mangaldan, Pangasinan, Philippines",
     "availability": { "status": "open", "label": "Available for new projects" },
     "avatar": "/avatar.svg",
     "resumeUrl": "/resume.pdf",
     "socials": [
-      { "platform": "github", "label": "GitHub", "url": "https://github.com/anthonyabril" },
+      { "platform": "github", "label": "GitHub", "url": "https://github.com/markabril101" },
       { "platform": "linkedin", "label": "LinkedIn", "url": "https://linkedin.com/in/anthonyabril" },
       { "platform": "twitter", "label": "Twitter", "url": "https://twitter.com/anthonyabril" }
     ]
@@ -26,8 +26,8 @@
     "body": "I'm a full-stack developer who enjoys taking a product from a rough idea to something people actually use. Most of my recent work has been in Vue and Nuxt on the front end, with Node and PostgreSQL underneath, but I care more about the outcome than the stack. I like small teams, fast feedback loops, and interfaces that get out of the user's way.",
     "highlights": [
       { "value": "6", "unit": "yrs", "label": "building for the web" },
-      { "value": "30", "unit": "+", "label": "projects shipped" },
-      { "value": "3", "label": "teams led" }
+      { "value": "6", "unit": "+", "label": "projects shipped" },
+      { "value": "3", "unit": "yrs", "label": "solo development" }
     ]
   },
   "skills": {
@@ -37,7 +37,7 @@
         "items": [
           { "name": "Vue", "icon": "simple-icons:vuedotjs", "level": "core" },
           { "name": "Nuxt", "icon": "simple-icons:nuxtdotjs", "level": "core" },
-          { "name": "TypeScript", "icon": "simple-icons:typescript", "level": "core" },
+          { "name": "Javascript", "icon": "simple-icons:javascript", "level": "core" },
           { "name": "Tailwind CSS", "icon": "simple-icons:tailwindcss", "level": "working" }
         ]
       },
@@ -45,14 +45,17 @@
         "name": "Backend",
         "items": [
           { "name": "Node.js", "icon": "simple-icons:nodedotjs", "level": "core" },
-          { "name": "PostgreSQL", "icon": "simple-icons:postgresql", "level": "working" },
+          { "name": "MongoDB", "icon": "simple-icons:mongodb", "level": "working" },
+          { "name": "Express", "icon": "simple-icons:express", "level": "working" },
           { "name": "Redis", "icon": "simple-icons:redis", "level": "familiar" }
         ]
       },
       {
         "name": "Platform & Tooling",
         "items": [
-          { "name": "Docker", "icon": "simple-icons:docker", "level": "working" },
+          { "name": "Process Manager", "icon": "simple-icons:docker", "level": "working" },
+          { "name": "Nginx", "icon": "simple-icons:nginx", "level": "working" },
+          { "name": "Ubuntu", "icon": "simple-icons:ubuntu", "level": "working" },
           { "name": "Cloudflare", "icon": "simple-icons:cloudflare", "level": "working" },
           { "name": "GitHub Actions", "icon": "simple-icons:githubactions", "level": "familiar" }
         ]
@@ -61,97 +64,133 @@
   },
   "projects": [
     {
-      "slug": "ledger-api",
-      "title": "Ledger API",
-      "summary": "A double-entry ledger service for a small fintech, handling reconciliation across three payment providers.",
+      "slug": "swiftsync-ledger",
+      "title": "Swiftsync Ledger",
+      "summary": "A Point of sales system that tracks and records all the transactions and sales of a business, with a dashboard for analytics and reporting.",
       "year": 2026,
-      "role": "Lead developer",
+      "role": "Solo developer",
       "featured": true,
       "size": "wide",
-      "tags": ["nuxt", "postgres", "fintech"],
-      "cover": { "src": "/projects/ledger-api.svg", "alt": "Ledger API dashboard showing account balances" },
-      "links": { "live": "https://example.com/ledger-api", "repo": "https://github.com/anthonyabril/ledger-api" },
-      "body": "## Problem\n\nThe finance team was reconciling three payment providers by hand in a spreadsheet, and it fell behind every month-end close.\n\n## Approach\n\nI built a double-entry ledger service that ingests provider webhooks, normalizes them into a single event stream, and posts balanced entries automatically. A small reconciliation UI flags anything that doesn't match.\n\n## Result\n\nMonth-end close time dropped from three days to under an hour, and the team caught two provider-side billing errors it would otherwise have missed."
+      "tags": ["node", "express", "mongodb", "javascript", "pm2", "nginx", "cloudflare-tunnel", "raspberry-pi"],
+      "cover": { "src": "/projects/ledger-pos.png", "alt": "Swiftsync Ledger dashboard showing sales data" },
+      "links": { "live": "https://swiftsync.mark-dev.net", 
+      "repo": "https://github.com/anthonyabril/swiftsync-ledger"
+     },
+      "body": "## Problem\n\nSmall Philippine businesses need a point-of-sale system that handles sales, stock, and refunds reliably, but most options are either too expensive or too complex for a single shop. Tracking inventory by hand leaves gaps that only show up at the end of the day.\n\n## Approach\n\nI built SwiftSync Ledger as a lightweight single-stack app (Node.js, Express, MongoDB, and a vanilla JS SPA) to keep delivery fast and operations simple. It covers the full register workflow: a sell screen, inventory with audit trails, sales history with refunds, a reporting dashboard, role-based access, and store settings. For hosting multiple clients, one codebase runs as isolated PM2 processes, each with its own database and JWT secret, routed by subdomain through Nginx and backed up nightly with mongodump.\n\n## Result\n\nSwiftSync Ledger is feature-complete and running live at swiftsync.mark-dev.net, self-hosted on a Raspberry Pi behind Cloudflare Tunnel. The multi-client setup lets a new business be onboarded without duplicating code, keeping each client's data fully separate."
     },
     {
-      "slug": "recipe-planner",
-      "title": "Recipe Planner",
-      "summary": "A weekly meal-planning app that turns a shopping list into grouped, store-aisle order automatically.",
-      "year": 2025,
+      "slug": "daily-queue-system",
+      "title": "Daily Queue System",
+      "summary": "A daily queue system that allows the user to manage a counter and a queue of people waiting for their turn, with a monitoring dashboard that show the current status of the queue and the counter.",
+      "year": 2026,
       "role": "Solo developer",
       "featured": true,
       "size": "standard",
-      "tags": ["vue", "pwa"],
-      "cover": { "src": "/projects/recipe-planner.svg", "alt": "Recipe Planner weekly calendar view" },
-      "links": { "live": "https://example.com/recipe-planner" },
-      "body": "## Problem\n\nPlanning meals for the week was fine, but the shopping list that came out of it was a jumbled mess with no sense of where anything was in the store.\n\n## Approach\n\nA Vue PWA that lets you drag recipes onto a weekly calendar, then merges every ingredient into a single list grouped by store aisle, with offline support so it's usable in a store with no signal.\n\n## Result\n\nWhat started as a personal tool picked up a few hundred users after a Show HN post, with no marketing beyond that."
+      "tags": ["node", "express", "websocket", "pm2", "cloudflare-tunnel"],
+      "cover": { "src": "/projects/dayqueue.png", "alt": "Daily Queue System monitoring dashboard" },
+      "links": { "live": "https://dayqueue.mark-dev.net" },
+      "body": "## Problem\n\nA hospital's day queue ran on manual calling and paper numbers, with no shared view of who was next across the reception desk, service counters, and waiting area. Staff at different stations couldn't see the same queue at the same time.\n\n## Approach\n\nI built DayQueue as a networked, multi-PC queue system on Node.js, Express, and WebSockets. It has three coordinated views: reception issues tickets, counters call and serve them, and a public display board shows the queue. Every change is broadcast instantly over WebSockets and persisted to disk so the queue survives restarts. Tickets carry client names for staff while the public board shows numbers only, for patient privacy. It's self-hosted, managed with PM2, and secured behind HTTP Basic Auth and Cloudflare Tunnel with Access.\n\n## Result\n\nDayQueue is deployed and running on my own infrastructure, keeping every station in sync in real time. Along the way I traced a silent failure, where connections looked live but updates never arrived, to a file-permission error on the state file. I then added a migration path so older saved queues stay compatible as the data model evolves."
     },
     {
-      "slug": "habit-tracker",
-      "title": "Habit Tracker",
-      "summary": "A minimal, streak-based habit tracker built to explore optimistic UI updates and local-first sync.",
-      "year": 2025,
+      "slug": "court-booking",
+      "title": "Court Booking",
+      "summary": "A court booking system that allows users to book a court for a specific time slot, with a dashboard for the admin to manage the bookings and the courts.",
+      "year": 2026,
       "role": "Solo developer",
       "featured": true,
       "size": "standard",
-      "tags": ["vue", "indexeddb"],
-      "cover": { "src": "/projects/habit-tracker.svg", "alt": "Habit Tracker streak calendar" },
-      "links": { "repo": "https://github.com/anthonyabril/habit-tracker" },
+      "tags": ["vue", "node", "express", "mongodb", "pm2", "nginx", "raspberry-pi"],
+      "cover": { "src": "/projects/court-booking.png", "alt": "Court Booking dashboard" },
+      "links": { "live": "https://court-booking.mark-dev.net/" },
       "body": "## Problem\n\nI wanted a habit tracker with zero loading spinners — every tap should feel instant, even offline.\n\n## Approach\n\nAll writes land in IndexedDB first and render immediately; a background sync queue reconciles with the server when a connection is available, with last-write-wins conflict resolution since habit check-ins rarely collide.\n\n## Result\n\nThe spinner-based approach is gone entirely, the app feels instant, and the sync layer became the basis for a small local-first pattern I reuse on other side projects."
     },
     {
-      "slug": "internal-crm-tools",
-      "title": "Internal CRM Tools",
-      "summary": "A set of internal dashboards and bulk-editing tools built on top of an existing CRM's API to close gaps the vendor UI didn't cover.",
-      "year": 2024,
-      "role": "Full-stack developer",
-      "featured": false,
+      "slug": "pickleball-queue",
+      "title": "Pickleball Queue",
+      "summary": "A simple queue management system for pickleball courts, allowing users to reserve time slots and view available courts.",
+      "year": 2026,
+      "role": "Solo developer",
+      "featured": true,
       "size": "standard",
-      "tags": ["node", "internal-tools"],
-      "cover": { "src": "/projects/internal-crm-tools.svg", "alt": "Internal CRM dashboard listing accounts" },
-      "links": {},
-      "body": "## Problem\n\nThe sales team's CRM covered the basics but had no way to bulk-edit records or build the pipeline views the managers actually wanted.\n\n## Approach\n\nA small internal app that talks to the CRM's REST API, adds bulk edit and CSV import, and layers custom pipeline dashboards on top without touching the vendor product.\n\n## Result\n\nSaved the sales ops team an estimated few hours a week in manual spreadsheet work, and became the template for two similar internal tools since."
+      "tags": ["vue", "tailwind", "localstorage", "nuxt"],
+      "cover": { "src": "/projects/pickleball-queue.png", "alt": "Pickleball Queue dashboard" },
+      "links": { "live": "https://pickleque.mark-dev.net/" },
+      "body": "## Problem\n\nOpen-play pickleball sessions get chaotic fast. Organizers juggle who's waiting, who just played, and who's partnered with whom, often from memory or a whiteboard. Players who wait longest get skipped, the same pairs keep teaming up, and courts sit empty while the next match is sorted out.\n\n## Approach\n\nI built a queue manager for the Picklebwag Club that runs the whole session: players, courts, match queuing, scoring, and leaderboards. At its core is a single queue algorithm used by both manual and automatic match generation. It sorts players into a clear priority order (fresh players first, then winners, then losers), tracks wait times so whoever has waited longest plays next, and avoids repeating teammates. After an early lane-based design proved fragile, I replaced it with a simpler priority-sorted loop that turned out more reliable. Courts can be added or removed mid-session, and pop-out views for courts, the queue, and a public board stay in sync across browser tabs. It's a single-file Vue 3 and Tailwind app, with a Nuxt 3 version that adds server-side session storage. It also includes dark and light themes, including one based on the club's own logo colors, WCAG AA contrast, and a passcode gate on manual match overrides.\n\n## Result\n\nOrganizers can run a full open-play session from one screen, with matches generated automatically as courts free up and every player rotated through fairly. The club gets a branded tool that works on phones, tablets, and desktops."
     }
   ],
   "experience": [
     {
-      "company": "Northwind Digital",
-      "role": "Senior Full-stack Developer",
-      "start": "2022-01",
+      "company": "EGC Extreme Unreal Technology Inc.",
+      "role": "Front-end Developer",
+      "start": "2022-05",
       "end": null,
-      "location": "Remote",
+      "location": "Hybrid",
       "highlights": [
-        "Led the rebuild of the client-facing dashboard from a legacy jQuery app to Nuxt, cutting median load time by half.",
-        "Introduced a shared component library adopted across three product teams.",
+        "Developed and maintained a web-based dashboard for the company's internal tools.",
+        "Build a website for the company's product(Game Website",
         "Mentored two junior developers through their first year."
       ],
       "tech": ["nuxt", "typescript", "postgres", "cloudflare"]
     },
     {
-      "company": "Brightline Software",
-      "role": "Full-stack Developer",
-      "start": "2019-06",
-      "end": "2021-12",
-      "location": "Manila, Philippines",
+      "company": "Cherished Moments School",
+      "role": "Computer Teacher / ICT Instructor",
+      "start": "2018-08",
+      "end": "2022-05",
+      "location": "Mangaldan, Pangasinan, Philippines",
       "highlights": [
-        "Built and maintained the billing service for a B2B SaaS product serving several hundred customers.",
-        "Migrated the primary API from a monolith to a set of small services with no customer-visible downtime."
+        "Teach students how to use computers and the internet safely, and how to code in Scratch and Python.",
+        "Introduced a different tools to students to enhance their learning experience.",
+        "Build and Maintain the school's ID System."
+        
       ],
-      "tech": ["node", "express", "postgres", "docker"]
+      "tech": ["nuxt", "typescript", "postgres", "cloudflare"]
+    },
+    {
+      "company": "Information Managers Inc.",
+      "role": "Jr. Programmer",
+      "start": "2016-06",
+      "end": "2018-06",
+      "location": "Makati, Metro Manila, Philippines",
+      "highlights": [
+        "Built and maintained the web service for a non-life insurance company.",
+        "Migrated the old data from a different database to the new one, and refactored the existing code to cater to the new structure."
+      ],
+      "tech": ["Progress 4GL", "Javascript", "HTML"]
     }
   ],
   "education": [
     {
-      "school": "University of the Philippines",
-      "credential": "B.S. in Computer Science",
-      "start": "2015",
-      "end": "2019"
+      "school": "University of Luzon",
+      "credential": "B.S. in Information Technology",
+      "start": "2012",
+      "end": "2016"
+    },
+    {
+      "school": "Techskills Philippines Inc.",
+      "credential": "Computer Based Design and Development",
+      "start": "2010",
+      "end": "2012"
+    }
+  ],
+  "certifications": [
+    {
+      "name": "REPLACE ME — certification name",
+      "issuer": "REPLACE ME — issuing body",
+      "year": "2024",
+      "credentialUrl": "https://example.com/verify/replace-me",
+      "credentialId": "REPLACE-ME-0001"
+    },
+    {
+      "name": "REPLACE ME — certification without a public link",
+      "issuer": "REPLACE ME — issuing body",
+      "year": "2022"
     }
   ],
   "contact": {
     "heading": "Let's work together",
     "body": "I'm currently open to new roles and select freelance projects. If something on this site resonates, I'd like to hear from you.",
-    "email": "hello@anthonyabril.dev",
+    "email": "mabril@mark-dev.net",
     "successMessage": "Thanks for reaching out — I'll reply within a couple of business days."
   },
   "theme": {

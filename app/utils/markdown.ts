@@ -2,9 +2,12 @@ import type { Tokens } from 'marked'
 import { Marked } from 'marked'
 
 // Raw HTML is discarded, not sanitized — see the Task 10 plan note. Every HTML
-// sanitizer (dompurify, isomorphic-dompurify) depends on jsdom, which breaks
-// the Cloudflare Workers build this project targets. This content is
-// author-controlled (the owner's own portfolio.json), so dropping raw HTML
+// sanitizer (dompurify, isomorphic-dompurify) depends on jsdom, a full DOM
+// implementation, which would have to be bundled into the server renderer for
+// every page. (This was first decided because jsdom broke the Cloudflare
+// Workers build; the project now runs on a Node server where it would work,
+// but the cost above is still not worth paying here.) This content is
+// author-controlled (the owner's own edits in the admin), so dropping raw HTML
 // outright is an acceptable substitute for a full sanitizer under that threat
 // model — but it is not the same guarantee, and the mechanism below is
 // deliberately narrower than "sanitized": it (1) discards every raw HTML tag,

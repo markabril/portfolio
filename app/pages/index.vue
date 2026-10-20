@@ -1,20 +1,20 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-const portfolio = usePortfolio()
+const portfolio = await usePortfolio()
 
-const sections = computed(() => navSections(portfolio))
+const sections = computed(() => navSections(portfolio.value))
 
-useHead({ htmlAttrs: { lang: portfolio.meta.locale } })
+useHead({ htmlAttrs: { lang: () => portfolio.value.meta.locale } })
 
 useSeoMeta({
-  title: portfolio.meta.title,
-  description: portfolio.meta.description,
-  ogTitle: portfolio.meta.title,
-  ogDescription: portfolio.meta.description,
+  title: () => portfolio.value.meta.title,
+  description: () => portfolio.value.meta.description,
+  ogTitle: () => portfolio.value.meta.title,
+  ogDescription: () => portfolio.value.meta.description,
   // Social crawlers ignore relative og:image paths.
-  ogImage: new URL(portfolio.meta.ogImage, portfolio.meta.url).href,
-  ogUrl: portfolio.meta.url,
+  ogImage: () => new URL(portfolio.value.meta.ogImage, portfolio.value.meta.url).href,
+  ogUrl: () => portfolio.value.meta.url,
   ogType: 'website',
   twitterCard: 'summary_large_image',
 })
@@ -30,7 +30,11 @@ useSeoMeta({
       <AboutBento :about="portfolio.about" />
       <ProjectsGrid :projects="portfolio.projects" />
       <SkillsSection :groups="portfolio.skills.groups" />
-      <TimelineSection :experience="portfolio.experience" :education="portfolio.education" />
+      <TimelineSection
+        :experience="portfolio.experience"
+        :education="portfolio.education"
+        :certifications="portfolio.certifications"
+      />
       <ContactSection :contact="portfolio.contact" :socials="portfolio.profile.socials" />
     </main>
 

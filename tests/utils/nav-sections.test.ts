@@ -31,9 +31,21 @@ describe('navSections', () => {
 
   it('drops Experience and Stack when both are empty', () => {
     const p = structuredClone(validPortfolio)
+    // All three of these feed the #experience section, so all three must go.
     p.experience = []
     p.education = []
+    p.certifications = []
     p.skills.groups = []
     expect(ids(p)).toEqual(['about', 'work', 'contact'])
+  })
+})
+
+describe('navSections — certifications', () => {
+  it('keeps Experience when only certifications exist', () => {
+    // TimelineSection renders #experience with the certifications block alone.
+    const p = structuredClone(validPortfolio)
+    p.experience = []
+    p.education = []
+    expect(navSections(p).map((s) => s.id)).toContain('experience')
   })
 })

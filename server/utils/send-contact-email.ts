@@ -1,5 +1,7 @@
-// Deliberately dependency-free: the Resend Node SDK pulls in Node built-ins
-// that do not exist in the Cloudflare Workers runtime.
+// Deliberately dependency-free: a single fetch call to Resend's HTTP API needs
+// no SDK, keeps the server bundle small, and gives tests one function to stub.
+// (This once also avoided Node built-ins missing from Cloudflare Workers; the
+// project now runs on a Node server, but the reasons above still stand.)
 
 export interface ContactPayload {
   name: string
@@ -18,6 +20,12 @@ export async function sendContactEmail(
   config: MailConfig,
   fetchImpl: typeof fetch = fetch,
 ): Promise<void> {
+  // I4: strip CR/LF from the name before it reaches the subject line — a
+  // visitor-controlled string otherwise lands there verbatim, and a bare
+  // newline in a subject is worth closing off defensively even though this
+  // goes through Resend's JSON API rather than raw SMTP headers.
+  const safeName = payload.name.replace(/[\r\n]/g, '')
+
   const response = await fetchImpl('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
@@ -28,7 +36,7 @@ export async function sendContactEmail(
       from: config.from,
       to: [config.to],
       reply_to: payload.email,
-      subject: `Portfolio enquiry from ${payload.name}`,
+      subject: `Portfolio enquiry from ${safeName}`,
       text: `From: ${payload.name} <${payload.email}>\n\n${payload.message}`,
     }),
   })

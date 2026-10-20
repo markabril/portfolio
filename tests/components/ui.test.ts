@@ -6,6 +6,8 @@ import BentoTile from '~/components/ui/BentoTile.vue'
 import TagChip from '~/components/ui/TagChip.vue'
 import AvailabilityBadge from '~/components/ui/AvailabilityBadge.vue'
 import GlassCard from '~/components/ui/GlassCard.vue'
+import ProjectTile from '~/components/ui/ProjectTile.vue'
+import { validPortfolio } from '../fixtures/portfolio.fixture'
 
 describe('BentoTile', () => {
   it('applies the wide span class', async () => {
@@ -33,6 +35,20 @@ describe('AvailabilityBadge', () => {
     })
     expect(c.text()).toContain('Available for work')
     expect(c.find('[data-status="open"]').exists()).toBe(true)
+  })
+})
+
+// Task 19 audit: the cover image had no explicit `width`/`height`, so the
+// browser could not reserve its box before it loaded — a layout-shift and
+// Lighthouse Performance regression (the image only had CSS
+// `aspect-ratio: 16/9`, which the case-study page's own `<img>` already
+// paired with real attributes for the same reason).
+describe('ProjectTile', () => {
+  it('gives its cover image explicit intrinsic dimensions', async () => {
+    const c = await mountSuspended(ProjectTile, { props: { project: validPortfolio.projects[0]! } })
+    const img = c.find('img.cover')
+    expect(img.attributes('width')).toBeTruthy()
+    expect(img.attributes('height')).toBeTruthy()
   })
 })
 

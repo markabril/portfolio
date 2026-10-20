@@ -5,11 +5,10 @@ import { useReducedMotion } from './useReducedMotion'
 interface RevealOptions {
   selector?: string
   stagger?: number
-  y?: number
 }
 
 export function useReveal(scope: Ref<HTMLElement | null>, options: RevealOptions = {}) {
-  const { selector = '[data-reveal]', stagger = 0.08, y = 24 } = options
+  const { selector = '[data-reveal]', stagger = 0.08 } = options
   if (useReducedMotion()) return
 
   let ctx: { revert: () => void } | undefined
@@ -20,9 +19,14 @@ export function useReveal(scope: Ref<HTMLElement | null>, options: RevealOptions
     ctx = gsap.context(() => {
       const targets = root.querySelectorAll(selector)
       if (!targets.length) return
-      gsap.from(targets, {
-        opacity: 0,
-        y,
+      // `main.css` owns the from-state (`html.motion-ready [data-reveal]`:
+      // opacity 0, translateY(24px)) so there is nothing to hide before this
+      // plugin loads. Animating with `.from()` here would tween FROM the
+      // current computed values (0 → 0), leaving every target invisible —
+      // it must be `.to()`, animating up to the visible end state instead.
+      gsap.to(targets, {
+        opacity: 1,
+        y: 0,
         duration: 0.7,
         ease: 'power3.out',
         stagger,

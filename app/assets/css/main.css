@@ -31,7 +31,7 @@ a { color: inherit; }
   z-index: 100;
   padding: var(--space-2) var(--space-4);
   background: var(--accent);
-  color: #fff;
+  color: var(--text-on-accent);
   border-radius: var(--radius-sm);
   transform: translateY(calc(-100% - var(--space-8)));
   transition: transform 0.15s ease;
@@ -72,11 +72,28 @@ a { color: inherit; }
 }
 
 /*
- * Animation from-states live ONLY under .motion-ready, which the GSAP plugin
- * adds on client init when motion is allowed. Without JS, or with reduced
- * motion, content renders visible. Never hide content outside this block.
+ * Animation from-states live ONLY under .motion-ready, which an inline head
+ * script (see nuxt.config `app.head.script`) adds before first paint when
+ * motion is allowed, so nothing flashes visible-then-hidden on hydration.
+ * Without JS, or with reduced motion, the class is never added and content
+ * renders visible from the start. Never hide content outside this block.
+ *
+ * `useReveal`/HeroSection animate with `gsap.to(..., { opacity: 1, y: 0 })`,
+ * not `.from()` — the CSS below IS the from-state, so `.from()` would tween
+ * from the current (already-0) computed values and leave everything
+ * invisible. `.to()` reads these rules as its implicit starting point and
+ * animates up to the visible end state.
  */
 html.motion-ready [data-reveal] { opacity: 0; transform: translateY(24px); }
+
+/*
+ * Hero from-states (I2 fix). These must match HeroSection's `gsap.to(...)`
+ * starting point exactly, the same way the [data-reveal] rule above does —
+ * otherwise the hero flashes visible (SSR paint) -> hidden (class added) ->
+ * visible (animation) on load instead of simply fading/wiping in.
+ */
+html.motion-ready [data-hero-line] { opacity: 0; transform: translateY(110%); }
+html.motion-ready [data-hero-fade] { opacity: 0; transform: translateY(18px); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

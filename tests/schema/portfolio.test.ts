@@ -50,3 +50,23 @@ describe('portfolioSchema', () => {
     expect(portfolioSchema.safeParse(bad).success).toBe(false)
   })
 })
+
+describe('certifications', () => {
+  it('rejects a malformed certification year', () => {
+    const bad = structuredClone(validPortfolio)
+    bad.certifications[0]!.year = 'last year'
+    expect(portfolioSchema.safeParse(bad).success).toBe(false)
+  })
+
+  it('rejects a credential url that is not a url', () => {
+    const bad = structuredClone(validPortfolio)
+    bad.certifications[0]!.credentialUrl = 'not-a-url'
+    expect(portfolioSchema.safeParse(bad).success).toBe(false)
+  })
+
+  it('accepts a certification with no credential url', () => {
+    const ok = structuredClone(validPortfolio)
+    delete ok.certifications[0]!.credentialUrl
+    expect(portfolioSchema.safeParse(ok).success).toBe(true)
+  })
+})

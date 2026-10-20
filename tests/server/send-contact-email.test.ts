@@ -35,6 +35,21 @@ describe('sendContactEmail', () => {
     ).rejects.toThrow()
   })
 
+  // I4: `\r`/`\n` in the name land straight in the subject line
+  // (`Portfolio enquiry from ${name}`). Even though this goes through
+  // Resend's JSON API rather than raw SMTP headers, a bare newline in a
+  // subject is still bad practice worth closing off defensively.
+  it('strips \\r and \\n from the name before it reaches the subject line', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(okResponse())
+    const injected = { ...payload, name: 'Jane\r\nBcc: evil@example.com' }
+    await sendContactEmail(injected, config, fetchMock as unknown as typeof fetch)
+
+    const body = JSON.parse(fetchMock.mock.calls[0]![1].body)
+    expect(body.subject).not.toContain('\r')
+    expect(body.subject).not.toContain('\n')
+    expect(body.subject).toBe('Portfolio enquiry from JaneBcc: evil@example.com')
+  })
+
   it('never leaks the api key in the thrown error', async () => {
     // The mocked body itself contains the key, so an implementation that
     // interpolates response.text() into the thrown error would leak it here.

@@ -64,6 +64,15 @@ export const validPortfolio: Portfolio = {
   education: [
     { school: 'University', credential: 'BSc Computer Science', start: '2014', end: '2018' },
   ],
+  certifications: [
+    {
+      name: 'Certified Widget Engineer',
+      issuer: 'Widget Institute',
+      year: '2023',
+      credentialUrl: 'https://example.com/credential/123',
+    },
+    { name: 'Uncredentialed Course', issuer: 'Some Academy', year: '2021' },
+  ],
   contact: {
     heading: 'Get in touch',
     body: 'Open to roles and freelance work.',
