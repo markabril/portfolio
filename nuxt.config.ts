@@ -58,6 +58,6 @@ export default defineNuxtConfig({
     // the NeDB data file, which Workers cannot provide. Prerendering is gone
     // with it — content now comes from the datastore at request time, so
     // freezing pages at build time would defeat the point of the admin.
-    preset: 'node-server',
+    preset: 'github-pages',
   },
 })
